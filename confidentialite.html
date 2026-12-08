@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon Tempo · Confidentialité</title>
+<meta name="theme-color" content="#06080f">
+<style>
+:root{--bg:#06080f;--card:#0d1324;--fg:#e8edf8;--muted:#9aa6c2;--line:rgba(255,255,255,.1);--bleu:#3d8bff;--rouge:#ff3b4e}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:32px max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+main{max-width:720px;margin:0 auto}
+h1{font-size:28px;line-height:1.2;margin:0 0 4px;background:linear-gradient(90deg,var(--bleu) 0 35%,#f4f6ff 42% 58%,var(--rouge) 65%);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.date{color:var(--muted);font-size:14px;margin:0 0 28px}
+h2{font-size:18px;margin:32px 0 8px}
+p,li{color:var(--fg)}
+ul{padding-left:20px}
+li{margin:6px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+.wrap{overflow-x:auto}
+a{color:#8ab8ff}
+.muted{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Politique de confidentialité</h1>
+  <p class="date">Application « Mon Tempo » · Dernière mise à jour : 8 décembre 2026</p>
+
+  <div class="box">
+    <b>En bref :</b> Mon Tempo ne demande ni compte, ni nom, ni adresse e-mail. Il n'y a ni publicité, ni mesure d'audience, ni revente de données. Vos relevés et réglages restent sur votre téléphone ; seule une copie de sauvegarde, liée à un code anonyme, est conservée sur le serveur de l'application.
+  </div>
+
+  <p>Mon Tempo est une application indépendante qui affiche les couleurs de l'option Tempo. <b>Elle n'est affiliée ni à EDF, ni à RTE, ni à aucun fournisseur d'électricité.</b></p>
+
+  <h2>1. Données conservées sur votre téléphone</h2>
+  <ul>
+    <li>les index de compteur et la date de référence que vous saisissez ;</li>
+    <li>vos tarifs, vos heures creuses et vos préférences d'alertes ;</li>
+    <li>la ville choisie pour la météo, ou votre position si vous activez « ma position » ;</li>
+    <li>un fichier de consommation, si vous en importez un (il n'est jamais envoyé ailleurs).</li>
+  </ul>
+  <p>Ces données sont enregistrées dans le stockage de l'application sur votre appareil. Elles sont supprimées si vous désinstallez l'application ou effacez ses données.</p>
+
+  <h2>2. Données envoyées au serveur de l'application</h2>
+  <p>Le serveur de l'application (hébergé chez Cloudflare) reçoit uniquement :</p>
+  <ul>
+    <li><b>Pour les alertes</b>, si vous les activez : l'adresse technique d'envoi de notifications fournie par votre téléphone (via le service de notifications de Google ou d'Apple) et votre filtre de couleurs. Elle est supprimée quand vous coupez les alertes, ou automatiquement quand elle n'est plus valide.</li>
+    <li><b>Pour la sauvegarde</b> : vos index, tarifs, heures creuses, préférences et votre ville (ou votre position arrondie à environ 1 km), associés à un code de récupération généré au hasard sur votre téléphone. Aucune donnée ne permet de relier ce code à votre identité. Seule une personne connaissant le code peut restaurer la sauvegarde.</li>
+  </ul>
+
+  <h2>3. Services tiers utilisés</h2>
+  <div class="wrap"><table>
+    <tr><th>Service</th><th>Usage</th><th>Ce qu'il reçoit</th></tr>
+    <tr><td>Open-Meteo</td><td>Météo du fond animé et recherche de la ville</td><td>Le nom de la ville ou des coordonnées arrondies à environ 1 km</td></tr>
+    <tr><td>Google / Apple (notifications)</td><td>Acheminer les alertes</td><td>Une notification sans contenu personnel</td></tr>
+    <tr><td>Cloudflare</td><td>Serveur de l'application</td><td>Les données décrites au point 2</td></tr>
+    <tr><td>GitHub Pages</td><td>Hébergement de l'application</td><td>Des journaux techniques standard (adresse IP)</td></tr>
+    <tr><td>Selectra (API Tempo)</td><td>Couleur du jour et du lendemain</td><td>Rien : c'est le serveur de l'application qui l'interroge</td></tr>
+    <tr><td>api-couleur-tempo.fr, calendrier-tempo.fr</td><td>Couleurs, historique et prévisions Tempo</td><td>Une requête anonyme, sans donnée personnelle</td></tr>
+    <tr><td>Google Fonts</td><td>Polices de caractères</td><td>Des journaux techniques standard (adresse IP)</td></tr>
+  </table></div>
+
+  <h2>4. Localisation</h2>
+  <p>La localisation n'est utilisée que si vous cochez « Selon la météo de ma position ». Elle sert uniquement à demander la météo de votre secteur, avec une précision réduite à environ 1 km. Vous pouvez la désactiver à tout moment dans l'application ou dans les réglages de votre téléphone. Par défaut, l'application affiche la météo de Metz, sans accès à votre position.</p>
+
+  <h2>5. Durée de conservation et suppression</h2>
+  <ul>
+    <li>Abonnement aux alertes : supprimé dès que vous coupez les alertes.</li>
+    <li>Sauvegarde : conservée tant que l'application l'utilise. Pour la faire supprimer, écrivez-nous en indiquant votre code de récupération.</li>
+  </ul>
+
+  <h2>6. Vos droits</h2>
+  <p>Conformément au RGPD, vous pouvez demander l'accès, la rectification ou la suppression des données liées à votre code de sauvegarde. Vous pouvez aussi introduire une réclamation auprès de la CNIL (<a href="https://www.cnil.fr" rel="noopener">cnil.fr</a>).</p>
+
+  <h2>7. Contact</h2>
+  <p>Pour toute question : <b>jerome.zabe@gmail.com</b></p>
+</main>
+</body>
+</html>

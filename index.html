@@ -38,7 +38,7 @@ body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--body);
 #fx2{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 main{position:relative;z-index:1;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding-top:18px}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px}
-h1{font-family:var(--display);font-weight:800;font-size:28px;margin:0;letter-spacing:-.03em;line-height:1;
+h1{font-family:var(--display);font-weight:800;font-size:clamp(21px,6.6vw,28px);white-space:nowrap;margin:0;letter-spacing:-.03em;line-height:1;
   background:linear-gradient(90deg,var(--bleu) 0 30%,var(--blanc) 38% 62%,var(--rouge) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
 h1 span{-webkit-text-fill-color:initial;color:#ffd84a;filter:drop-shadow(0 0 8px #ffd84a88)}
 h2{font-family:var(--display);font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:var(--muted);margin:0 0 12px;font-weight:600}
@@ -172,6 +172,18 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
 #intro.skip{animation:introOut .25s forwards}
 @media (prefers-reduced-motion:reduce){#intro{display:none}}
 .day .emo{display:none!important} /* la grosse bulle suffit à montrer la couleur */
+.backup{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.bkcode{font-family:var(--mono);font-size:17px;font-weight:700;letter-spacing:.06em;padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.35);border:1px dashed var(--line);user-select:all}
+.pcol{margin-bottom:12px;padding:10px 12px;border-radius:14px;background:var(--glass);border:1px solid var(--line)}
+.pcol[data-c="3"]{border-color:color-mix(in srgb,var(--rouge) 45%,transparent);box-shadow:0 0 22px -12px var(--rouge)}
+.hchp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.hchp div{background:rgba(0,0,0,.25);border-radius:10px;padding:7px 9px;min-width:0}
+.hchp .lab{display:block;font-size:11px;color:var(--muted)}
+.hchp .num{display:block;font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:2px}
+.hchp .eur{display:block;font-family:var(--mono);font-size:15px;font-weight:700;margin-top:1px}
+.hchp small{display:block;font-size:10.5px;color:var(--muted)}
+.split{display:flex;height:5px;border-radius:3px;overflow:hidden;margin-top:8px;background:var(--glass2)}
+.split .sc{background:#7a6cff}.split .sp{background:#ffd84a}
 </style>
 </head>
 <body>
@@ -263,8 +275,8 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
       <summary>Mes tarifs et heures creuses</summary>
       <div class="row" style="margin-top:10px"><label for="hcs">HC de</label><input id="hcs" type="time" value="22:00"><label for="hce">à</label><input id="hce" type="time" value="06:00"></div>
       <div class="prices" id="prices"></div>
-      <div class="row" style="margin-top:12px"><label for="relay">Adresse du relais Kelwatt</label>
-        <input id="relay" type="url" inputmode="url" placeholder="Vide = Kelwatt désactivé" style="flex:1 1 220px"></div>
+      <div class="row" style="margin-top:12px"><label for="relay">Adresse du relais</label>
+        <input id="relay" type="url" inputmode="url" placeholder="Vide = relais désactivé" style="flex:1 1 220px"></div>
       <p class="tip">Les tarifs pré-remplis sont des exemples : remplace-les par ceux de ta facture (€/kWh TTC). Tout reste enregistré sur ton téléphone.</p>
     </details>
   </section>
@@ -302,9 +314,16 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
     </div>
     <div id="conso" style="margin-top:12px"></div>
     </details>
+    <div class="backup" id="backupbox">
+      <h2 style="margin:0 0 6px">Sauvegarde de mes données</h2>
+      <p class="tip" style="margin:0">Index, tarifs, ville et alertes sont sauvegardés automatiquement. <b>Note ce code</b> : il permet de tout retrouver si l'appli perd ses données ou si tu changes de téléphone.</p>
+      <div class="row" style="margin-top:8px"><code id="bkcode" class="bkcode">—</code><button class="btn" id="bkcopy">Copier</button></div>
+      <p class="tip" id="bkinfo" style="margin-top:4px"></p>
+      <div class="row" style="margin-top:8px"><label for="bkrestore">Restaurer avec un code</label><input id="bkrestore" type="text" autocapitalize="characters" placeholder="TEMPO-XXXX-XXXX" style="flex:1 1 150px;font-family:var(--mono)"><button class="btn" id="bkok">Restaurer</button></div>
+    </div>
   </section>
 
-  <p class="foot">Couleurs RTE via <span id="src">api-couleur-tempo.fr</span> · <span id="upd"></span></p>
+  <p class="foot"><a href="confidentialite.html" style="color:inherit">Confidentialité</a> · Couleurs via <span id="src">api-couleur-tempo.fr</span> · Source&nbsp;: <a href="https://selectra.info/energie/fournisseurs/edf/tempo/api" target="_blank" rel="noopener" style="color:inherit">API Tempo Selectra</a> · <span id="upd"></span></p>
 </main>
 <div class="toast" id="toast" hidden></div>
 
@@ -328,7 +347,7 @@ const TIPS={
 };
 const DEF_PRICES={1:[0.1325,0.1612],2:[0.1499,0.1871],3:[0.1575,0.7060]};
 const $=id=>document.getElementById(id);
-const store={get(k,d){try{const v=localStorage.getItem("tempo_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("tempo_"+k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{const v=localStorage.getItem("tempo_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("tempo_"+k,JSON.stringify(v))}catch(e){}if(typeof scheduleBackup==="function")scheduleBackup(k)}};
 
 /* ---------- Ambiance animée : gouttes (pluie), flocons (neige), rayons (soleil) ----------
    Rayons, nuages et lune derrière le contenu ; gouttes et flocons par-dessus, en transparence. */
@@ -444,11 +463,11 @@ async function getDay(which,fallbackDate){
   const j=await getJSON(API2+"/"+which);return {j:fromBackup(j,fallbackDate),src:2};
 }
 
-/* Source prioritaire : Kelwatt, via ton relais Cloudflare */
+/* Source prioritaire : API Selectra, via le relais Cloudflare */
 const DEFAULT_RELAY="https://mon-tempo.jerome-zabe.workers.dev";
-// Relais par défaut ; un champ vidé volontairement désactive Kelwatt
+// Relais par défaut ; un champ vidé volontairement désactive le relais
 function relayURL(){const v=store.get("relay",null);return (v===null?DEFAULT_RELAY:v).trim()}
-async function fromKelwatt(){
+async function fromRelay(){
   const u=relayURL();if(!u)return null;
   try{const j=await getJSON(u);if(j&&j.status==="ok"&&validDay(j.today)&&validDay(j.tomorrow))return j}catch(e){}
   return null;
@@ -459,17 +478,17 @@ async function load(){
   try{
     const now=new Date(), s=seasonOf(now), tmr=new Date(now);tmr.setDate(tmr.getDate()+1);
     const listP=getJSON(API+"/joursTempo?periode="+s).catch(()=>[]);
-    const kw=await fromKelwatt();
+    const kw=await fromRelay();
     let t,m;
     if(kw&&kw.today.dateJour===iso(now)){
       t=kw.today;m=kw.tomorrow;
-      // Kelwatt n'a pas encore la couleur de demain : on tente les autres sources
+      // Le relais n'a pas encore la couleur de demain : on tente les autres sources
       if(!m.codeJour){try{const r=await getDay("tomorrow",iso(tmr));if(r.j.codeJour)m=r.j}catch(e){}}
-      source="Kelwatt"+(m.provisoire?" · demain provisoire jusqu'à 10 h 30":"");
+      source=(kw.source==="selectra.info"?"Selectra":"relais")+(m.provisoire?" · demain provisoire jusqu'à 10 h 30":"");
     }else{
       const [rt,rm]=await Promise.all([getDay("today",iso(now)),getDay("tomorrow",iso(tmr))]);
       t=rt.j;m=rm.j;
-      source=(relayURL()?"Kelwatt indisponible · ":"")+((rt.src===2||rm.src===2)?"calendrier-tempo.fr (secours)":"api-couleur-tempo.fr");
+      source=(relayURL()?"Selectra indisponible · ":"")+((rt.src===2||rm.src===2)?"calendrier-tempo.fr (secours)":"api-couleur-tempo.fr");
     }
     const list=await listP;
     (Array.isArray(list)?list:[]).forEach(j=>{if(j.dateJour)days[j.dateJour]=j.codeJour});
@@ -795,7 +814,7 @@ $("csv").onchange=e=>{
 (()=>{const s=store.get("conso",null);if(s&&s.text){lastRows={...parseCSV(s.text),raw:s.text};setTimeout(analyse,500)}})();
 
 $("relay").value=relayURL();
-$("relay").addEventListener("change",()=>{store.set("relay",$("relay").value.trim());try{swReg&&swReg.active&&swReg.active.postMessage({type:"relay",url:relayURL()})}catch(e){}store.set("notified","");load();toast($("relay").value.trim()?"Relais Kelwatt enregistré":"Relais Kelwatt retiré")});
+$("relay").addEventListener("change",()=>{store.set("relay",$("relay").value.trim());try{swReg&&swReg.active&&swReg.active.postMessage({type:"relay",url:relayURL()})}catch(e){}store.set("notified","");load();toast($("relay").value.trim()?"Relais enregistré":"Relais retiré")});
 
 /* ---------- Prévisions (J+2 à J+15) ---------- */
 let prevData=store.get("prev",null);
@@ -893,6 +912,43 @@ $("villeok").onclick=chercherVille;
 $("ville").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();chercherVille()}});
 updMeteoUI();refreshMeteo();setInterval(refreshMeteo,60*60000);
 
+/* ---------- Données protégées + sauvegarde sur le relais avec code de récupération ---------- */
+var BK_KEYS=new Set(["manual","prices","hcs","hce","hpshare","base","meteo","notif","notifmin","relay"]);
+var bkTimer=null, bkReady=false;
+function bkCode(){let c=store.get("bkcode",null);if(!c){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(8);crypto.getRandomValues(r);c=Array.from(r,x=>A[x%A.length]).join("");store.set("bkcode",c)}return c}
+function bkPretty(c){return "TEMPO-"+c.slice(0,4)+"-"+c.slice(4)}
+function scheduleBackup(k){if(!bkReady||!BK_KEYS.has(k))return;clearTimeout(bkTimer);bkTimer=setTimeout(doBackup,2500)}
+async function doBackup(){
+  if(!relayURL())return;
+  const data={};BK_KEYS.forEach(k=>{const v=store.get(k,undefined);if(v!==undefined)data[k]=k==="meteo"&&v?{on:v.on,lat:v.lat!=null?Math.round(v.lat*100)/100:v.lat,lon:v.lon!=null?Math.round(v.lon*100)/100:v.lon,ville:v.ville}:v /* position arrondie à ~1 km */});
+  try{const r=await fetch(relayBase()+"/backup",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code:bkCode(),data})});
+    if(r.ok){store.set("bkat",Date.now());updBackupUI()}}catch(e){}
+}
+function updBackupUI(){
+  $("bkcode").textContent=bkPretty(bkCode());
+  const at=store.get("bkat",0);
+  $("bkinfo").textContent=at?"Dernière sauvegarde : "+new Date(at).toLocaleString("fr-FR",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):"Première sauvegarde dans quelques secondes.";
+}
+$("bkcopy").onclick=async()=>{const t=$("bkcode").textContent;try{await navigator.clipboard.writeText(t);toast("Code copié : garde-le précieusement")}catch(e){toast(t)}};
+$("bkok").onclick=async()=>{
+  const code=$("bkrestore").value.toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/^TEMPO/,"");
+  if(code.length!==8){toast("Le code doit ressembler à TEMPO-XXXX-XXXX");return}
+  $("bkok").disabled=true;
+  try{
+    const j=await getJSON(relayBase()+"/backup?code="+code);
+    if(j.status!=="ok"||!j.data)throw new Error();
+    bkReady=false;
+    Object.entries(j.data).forEach(([k,v])=>{if(BK_KEYS.has(k))store.set(k,v)});
+    store.set("bkcode",code);store.set("bkat",j.at||Date.now());
+    toast("Données restaurées ✅");setTimeout(()=>location.reload(),900);
+  }catch(e){toast("Aucune sauvegarde trouvée pour ce code");$("bkok").disabled=false}
+};
+// Demande à Chrome de ne jamais effacer les données de l'appli pour faire de la place
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+updBackupUI();bkReady=true;
+// Sauvegarde initiale (et rattrapage si la dernière date de plus d'un jour)
+if(Date.now()-store.get("bkat",0)>864e5)setTimeout(doBackup,4000);
+
 /* ---------- Saisie manuelle ---------- */
 const SLOTS=[[1,0],[1,1],[2,0],[2,1],[3,0],[3,1]]; // [couleur, 0=HC 1=HP]
 let man=store.get("manual",{mode:"idx",v:{},ref:""});
@@ -936,7 +992,17 @@ function renderManRes(){
       <div><small>En option Base</small><b>${f(baseCost)} €</b><small>${f(base,4)} €/kWh</small></div>
       <div><small>${diff>=0?"Tempo te fait gagner":"Tempo te coûte en plus"}</small><b class="${diff>=0?"good":"bad"}">${f(Math.abs(diff))} €</b><small>${f(Math.abs(diff)/baseCost*100,0)} % vs Base</small></div>
     </div>
-    ${[1,2,3].map(c=>{const r=per(c),pc=tot?r.e/tot*100:0;return `<div style="margin-bottom:8px"><div class="row" style="justify-content:space-between"><span><span class="sw" style="background:${colr[c]}"></span>${C[c].n} · ${f(r.e,0)} kWh</span><b style="font-family:var(--mono)">${f(r.eur)} €</b></div><div class="bar"><i style="width:${pc}%;background:${colr[c]}"></i></div></div>`}).join("")}
+    ${[1,2,3].map(c=>{const r=per(c),pc=tot?r.e/tot*100:0,hc=kwh[c+"_0"],hp=kwh[c+"_1"],hcE=hc*p[c][0],hpE=hp*p[c][1],hpPc=r.e?hp/r.e*100:0;
+      return `<div class="pcol" data-c="${c}">
+        <div class="row" style="justify-content:space-between"><span><span class="sw" style="background:${colr[c]}"></span><b>${C[c].n}</b> · ${f(r.e,0)} kWh</span><b style="font-family:var(--mono)">${f(r.eur)} €</b></div>
+        <div class="bar"><i style="width:${pc}%;background:${colr[c]}"></i></div>
+        <div class="hchp">
+          <div><span class="lab">🌙 Heures creuses</span><span class="num">${f(hc,0)} kWh</span><span class="eur">${f(hcE)} €</span><small>${f(p[c][0],4)} €/kWh</small></div>
+          <div><span class="lab">☀️ Heures pleines</span><span class="num">${f(hp,0)} kWh</span><span class="eur">${f(hpE)} €</span><small>${f(p[c][1],4)} €/kWh</small></div>
+        </div>
+        <div class="split" role="img" aria-label="${f(100-hpPc,0)} % en heures creuses, ${f(hpPc,0)} % en heures pleines"><i class="sc" style="width:${100-hpPc}%"></i><i class="sp" style="width:${hpPc}%"></i></div>
+        ${c===3&&r.e?`<p class="tip" style="margin:6px 0 0">En jour rouge, 1 kWh coûte <b>${f(p[3][1]/p[3][0],1)} fois plus cher</b> en heures pleines qu'en heures creuses. ${f(hpPc,0)} % de ta conso rouge tombe en heures pleines.</p>`:""}
+      </div>`}).join("")}
     ${kwh["3_1"]>0?`<p class="tip">💡 Décaler 30 % de ta conso rouge HP en heures creuses t'aurait fait économiser environ <b>${f(save)} €</b>.</p>`:""}
     <p class="tip">Hors abonnement et taxes fixes. Les prix utilisés sont ceux de « Mes tarifs ».</p>`;
 }
