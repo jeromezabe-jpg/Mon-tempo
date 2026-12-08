@@ -184,6 +184,57 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
 .hchp small{display:block;font-size:10.5px;color:var(--muted)}
 .split{display:flex;height:5px;border-radius:3px;overflow:hidden;margin-top:8px;background:var(--glass2)}
 .split .sc{background:#7a6cff}.split .sp{background:#ffd84a}
+
+/* ---------- En-tête : bouton soutien ---------- */
+.hd-right{display:flex;align-items:center;gap:8px;flex:none}
+.heart{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:16px;padding:0;cursor:pointer;background:linear-gradient(160deg,rgba(255,59,78,.25),rgba(255,59,78,.08));border:1px solid rgba(255,59,78,.55);box-shadow:0 0 16px -4px var(--rouge)}
+#voltbtn{cursor:pointer}
+@media (prefers-reduced-motion:no-preference){.heart{animation:beat 2.8s ease-in-out infinite}@keyframes beat{0%,70%,100%{transform:scale(1)}78%{transform:scale(1.15)}86%{transform:scale(.96)}}}
+/* ---------- Panneau « Soutenir » ---------- */
+.sup-bg{position:fixed;inset:0;z-index:40;background:rgba(3,5,10,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sup{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:92%;overflow:auto;background:#06080f;border-radius:26px 26px 0 0;border-top:1px solid var(--line);box-shadow:0 -12px 40px rgba(0,0,0,.6);
+  padding:22px max(16px,env(safe-area-inset-right,0px)) calc(22px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  background-image:radial-gradient(120% 40% at 50% 0%,rgba(122,108,255,.22),transparent 70%)}
+@media (prefers-reduced-motion:no-preference){.sup{animation:supIn .35s cubic-bezier(.2,.8,.2,1)}@keyframes supIn{from{transform:translateY(100%)}}}
+.sup-in{max-width:480px;margin:0 auto}
+.sup-grab{position:absolute;top:8px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:rgba(255,255,255,.3)}
+.sup-x{position:absolute;top:12px;right:max(14px,env(safe-area-inset-right,0px));width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:var(--fg);font-size:14px;cursor:pointer}
+.sup-hero{display:flex;gap:14px;align-items:center}
+.volt{width:86px;height:96px;flex:none}.volt svg{width:100%;height:100%;overflow:visible}
+.volt.voltxl{width:130px;height:140px}
+@media (prefers-reduced-motion:no-preference){.vbody{animation:vbob 2.4s ease-in-out infinite;transform-origin:50% 90%}.vbody.dance{animation:vdance .5s ease-in-out infinite alternate}
+@keyframes vbob{50%{transform:translateY(-4px) rotate(-3deg)}}@keyframes vdance{from{transform:rotate(-10deg)}to{transform:rotate(10deg) translateY(-8px)}}}
+.vbubble{background:#fff;color:#141827;border-radius:16px 16px 16px 4px;padding:10px 12px;font-size:13.5px;line-height:1.35;font-weight:600;min-width:0}
+.vbubble small{display:block;font-weight:400;color:#5b6478;font-size:12px;margin-top:3px}
+.vbat{margin:18px 0 6px;display:flex;align-items:center;gap:12px}
+.vbat .cell{flex:1;height:22px;border-radius:7px;border:2px solid #cfd6ea;padding:2px;position:relative}
+.vbat .cell::after{content:"";position:absolute;right:-7px;top:5px;width:4px;height:8px;border-radius:0 2px 2px 0;background:#cfd6ea}
+.vbat .lvl{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--rouge),var(--rouge2));width:var(--w,18%);transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.vbat b{font-family:var(--mono);font-size:13px;min-width:48px;text-align:right}
+.vbatlbl{font-size:11.5px;color:var(--muted)}
+.sup .tiers{display:grid;gap:10px;margin-top:16px}
+.sup .tier{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border-radius:18px;border:1.5px solid var(--line);background:linear-gradient(160deg,#0f1630,#070a14);position:relative;cursor:pointer;color:var(--fg);text-align:left;font:inherit;width:100%}
+.sup .tier:active{transform:scale(.98)}
+.sup .tier .orb{position:static;width:44px;height:44px;border-radius:50%;margin:0;opacity:1;filter:none;animation:none}
+.sup .tier[data-c="1"] .orb{background:radial-gradient(circle at 35% 35%,#fff 0 6%,var(--bleu2) 22%,var(--bleu) 55%,#1a3f8f 90%)}
+.sup .tier[data-c="2"] .orb{background:radial-gradient(circle at 35% 35%,#fff 0 10%,#e8ecff 40%,#9aa6d6 95%)}
+.sup .tier[data-c="3"] .orb{background:radial-gradient(circle at 35% 35%,#fff 0 6%,var(--rouge2) 22%,var(--rouge) 55%,#8f1424 92%);box-shadow:0 0 20px -2px var(--rouge)}
+.sup .tier .tx{min-width:0}.sup .tier .t{display:block;font-family:var(--display);font-weight:700;font-size:14px;line-height:1.2}
+.sup .tier .d{display:block;font-size:12px;color:var(--muted);line-height:1.35;margin-top:2px}
+.sup .tier .p{font-family:var(--display);font-weight:800;font-size:19px}
+.sup .tier[data-c="1"]{border-color:rgba(61,139,255,.45)}.sup .tier[data-c="1"] .p{color:var(--bleu2)}
+.sup .tier[data-c="2"]{border-color:rgba(255,255,255,.35)}
+.sup .tier[data-c="3"]{border-color:rgba(255,59,78,.6);box-shadow:0 10px 30px -14px var(--rouge)}.sup .tier[data-c="3"] .p{color:#ff8f9a}
+.sup .tier .tag{position:absolute;top:-9px;right:14px;background:#ffd84a;color:#1a1400;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;font-family:var(--display);letter-spacing:.04em}
+.sup .tier.sel{outline:2px solid #ffd84a;outline-offset:2px}
+.sup .equiv{margin-top:14px;font-size:12.5px;color:var(--muted);background:rgba(0,0,0,.25);border-radius:12px;padding:9px 12px}
+.sup .equiv b{color:var(--fg);font-family:var(--mono)}
+.sup .fine{font-size:11.5px;color:var(--muted);margin:12px 2px 0;text-align:center}.sup .fine a{color:var(--muted)}
+.vthanks{position:relative;min-height:440px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:6px;background:radial-gradient(90% 60% at 50% 30%,#2a0d18,#06080f 75%)}
+.vthanks[hidden]{display:none!important}
+.vbig{font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:-.03em;line-height:1.05;margin:8px 0 4px;background:linear-gradient(90deg,var(--bleu) 0 30%,var(--blanc) 38% 62%,var(--rouge) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vthanks p{margin:0 0 12px;color:#c9d0e6;font-size:14px;max-width:300px}
+#vconf{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
 </style>
 </head>
 <body>
@@ -203,7 +254,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
 </div>
 
 <main>
-  <header><h1>Mon Tempo <span>⚡</span></h1><span class="clock" id="clock"></span></header>
+  <header><h1>Mon Tempo <span id="voltbtn" role="button" tabindex="0" aria-label="Soutenir Mon Tempo">⚡</span></h1><div class="hd-right"><button class="heart" id="heart" aria-label="Soutenir Mon Tempo">❤️</button><span class="clock" id="clock"></span></div></header>
 
   <div id="err" class="err" hidden><span id="errmsg">Impossible de récupérer les couleurs.</span><button class="btn" id="retry">Réessayer</button></div>
 
@@ -325,6 +376,42 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
 
   <p class="foot"><a href="confidentialite.html" style="color:inherit">Confidentialité</a> · Couleurs via <span id="src">api-couleur-tempo.fr</span> · Source&nbsp;: <a href="https://selectra.info/energie/fournisseurs/edf/tempo/api" target="_blank" rel="noopener" style="color:inherit">API Tempo Selectra</a> · <span id="upd"></span></p>
 </main>
+
+<div class="sup-bg" id="supbg" hidden></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="voltTri" x1="0" x2="1"><stop offset=".42" stop-color="#3d8bff"/><stop offset=".42" stop-color="#f4f6ff"/><stop offset=".58" stop-color="#f4f6ff"/><stop offset=".58" stop-color="#ff3b4e"/></linearGradient></defs></svg>
+<section class="sup" id="sup" hidden aria-label="Soutenir Mon Tempo" role="dialog">
+  <span class="sup-grab"></span><button class="sup-x" id="supx" aria-label="Fermer">✕</button>
+  <div class="sup-in" id="supin">
+    <h2>Soutenir Mon Tempo</h2>
+    <div class="sup-hero">
+      <div class="volt"><svg viewBox="0 0 100 110" aria-hidden="true"><g class="vbody">
+        <polygon points="58,4 20,58 45,58 36,104 82,44 56,44 68,4" fill="url(#voltTri)" stroke="#ffd84a" stroke-width="2.5" stroke-linejoin="round"/>
+        <ellipse cx="47" cy="42" rx="5" ry="6.5" fill="#141827"/><ellipse cx="62" cy="42" rx="5" ry="6.5" fill="#141827"/>
+        <circle cx="48.5" cy="40" r="1.8" fill="#fff"/><circle cx="63.5" cy="40" r="1.8" fill="#fff"/>
+        <path id="vmouth" d="M48 54 Q55 50 62 54" stroke="#141827" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        <path d="M52 30 l-3 -6 M60 29 l3 -6" stroke="#141827" stroke-width="2" stroke-linecap="round"/></g></svg></div>
+      <div class="vbubble" id="vbubble">Salut, moi c'est Volt ⚡<br>Mon dev code la nuit… en heures creuses.<small>Il fait tout ça gratuitement, sans pub.</small></div>
+    </div>
+    <div class="vbat"><div class="cell"><div class="lvl" id="vlvl"></div></div><b id="vpct">18 %</b></div>
+    <div class="vbatlbl" id="vbatlbl">🔋 Batterie du développeur : ça tire un peu…</div>
+    <div class="tiers">
+      <button class="tier" data-c="1"><span class="orb"></span><span class="tx"><span class="t">Un kWh bleu</span><span class="d">Un petit coup de pouce, comme un jour bleu : doux et sympa.</span></span><span class="p">1 €</span></button>
+      <button class="tier" data-c="2"><span class="orb"></span><span class="tx"><span class="t">Un kWh blanc</span><span class="d">Le café du dev. Servi en heures creuses, évidemment.</span></span><span class="p">3 €</span></button>
+      <button class="tier" data-c="3"><span class="tag">LE PLUS CLASSE</span><span class="orb"></span><span class="tx"><span class="t">Un kWh rouge</span><span class="d">Le kWh le plus cher de l'année. Respect éternel garanti.</span></span><span class="p">5 €</span></button>
+    </div>
+    <div class="equiv">💡 Pour info, 5 € = <b>6,9 kWh</b> un jour rouge en heures pleines… ou <b>37 kWh</b> un jour bleu en heures creuses. Tu fais le calcul 😉</div>
+    <p class="fine">Le paiement se fait sur Tipeee, en toute sécurité. Aucune fonction n'est bloquée : c'est juste pour dire merci.<br><a href="https://fr.tipeee.com/mon-tempo/" target="_blank" rel="noopener">fr.tipeee.com/mon-tempo</a></p>
+  </div>
+  <div class="vthanks" id="vthanks" hidden>
+    <div class="volt voltxl"><svg viewBox="0 0 100 110" aria-hidden="true"><g class="vbody dance"><polygon points="58,4 20,58 45,58 36,104 82,44 56,44 68,4" fill="url(#voltTri)" stroke="#ffd84a" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M43 42 q4 -6 8 0 M58 42 q4 -6 8 0" stroke="#141827" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M46 52 Q55 62 64 52 Z" fill="#141827"/><path d="M50 55 Q55 59 60 55" fill="#ff8f9a"/></g></svg></div>
+    <div class="vbig">Merci, tu gères !</div>
+    <p id="vthx">Ta page Tipeee s'est ouverte : il ne reste plus qu'à valider ton soutien. Volt danse déjà.</p>
+    <button class="btn" id="vback">Revenir à l'appli</button>
+  </div>
+  <canvas id="vconf"></canvas>
+</section>
 <div class="toast" id="toast" hidden></div>
 
 <script>
@@ -914,6 +1001,43 @@ $("ville").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault()
 updMeteoUI();refreshMeteo();setInterval(refreshMeteo,60*60000);
 
 $("resetprices").onclick=()=>{try{localStorage.removeItem("tempo_prices")}catch(e){}renderPrices();renderCalc();if(typeof analyse==="function")analyse();renderManRes();scheduleBackup("prices");toast("Tarifs réglementés d'août 2026 rétablis")};
+/* ---------- Soutien (Tipeee) ---------- */
+const TIPEEE="https://fr.tipeee.com/mon-tempo/";
+function openSup(){$("supbg").hidden=false;$("sup").hidden=false;$("vthanks").hidden=true;$("supin").hidden=false;resetVolt();document.body.style.overflow="hidden"}
+function closeSup(){$("supbg").hidden=true;$("sup").hidden=true;document.body.style.overflow=""}
+function resetVolt(){$("vlvl").style.setProperty("--w","18%");$("vlvl").style.background="";$("vpct").textContent="18 %";
+  $("vbatlbl").textContent="🔋 Batterie du développeur : ça tire un peu…";$("vmouth").setAttribute("d","M48 54 Q55 50 62 54");
+  $("vbubble").innerHTML="Salut, moi c'est Volt ⚡<br>Mon dev code la nuit… en heures creuses.<small>Il fait tout ça gratuitement, sans pub.</small>";
+  document.querySelectorAll(".sup .tier").forEach(t=>t.classList.remove("sel"))}
+function supConfetti(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const cv=$("vconf"),x=cv.getContext("2d"),r=$("sup").getBoundingClientRect(),W=r.width,H=Math.max(r.height,$("sup").scrollHeight);
+  cv.width=W*2;cv.height=H*2;x.setTransform(2,0,0,2,0,0);
+  const cols=["#3d8bff","#f4f6ff","#ff3b4e","#ffd84a"];
+  const ps=Array.from({length:120},()=>({x:W/2,y:H*.28,vx:(Math.random()-.5)*9,vy:-Math.random()*9-3,r:Math.random()*6.28,s:4+Math.random()*5,c:cols[Math.random()*4|0],b:Math.random()<.15}));
+  let n=0;(function f(){x.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=.25;p.x+=p.vx;p.y+=p.vy;p.r+=.15;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;
+    if(p.b){x.font="16px serif";x.fillText("⚡",-8,6)}else x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});if(++n<200)requestAnimationFrame(f);else x.clearRect(0,0,W,H)})();
+}
+document.querySelectorAll(".sup .tier").forEach(t=>t.addEventListener("click",()=>{
+  const c=+t.dataset.c, w={1:45,2:72,3:100}[c];
+  document.querySelectorAll(".sup .tier").forEach(o=>o.classList.toggle("sel",o===t));
+  $("vlvl").style.setProperty("--w",w+"%");$("vlvl").style.background=w===100?"linear-gradient(90deg,#3ef0a0,#7fffd0)":"linear-gradient(90deg,#ffd84a,#3ef0a0)";
+  $("vpct").textContent=w+" %";$("vbatlbl").textContent=w===100?"🔋 Batterie du développeur : PLEINE ! ⚡":"🔋 Batterie du développeur : ça va mieux !";
+  $("vmouth").setAttribute("d","M47 52 Q55 60 63 52");
+  $("vbubble").innerHTML={1:"Oh, un kWh bleu ! 💙<br>Ça fait toujours plaisir.",2:"Un café en HC ? ☕<br>Le dev va coder toute la nuit !",3:"UN KWH ROUGE ?! 😱<br>Tu es une légende."}[c]+"<small>Ouverture de Tipeee…</small>";
+  // Ouvre la page Tipeee (dans un nouvel onglet) puis affiche le remerciement
+  setTimeout(()=>{
+    // Lien dans un nouvel onglet, sans quitter l'appli
+    const a=document.createElement("a");a.href=TIPEEE;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();
+    $("vthx").textContent="Ta page Tipeee s'est ouverte : choisis "+["","1 €","3 €","5 €"][c]+" et valide ton soutien. Volt danse déjà.";
+    $("supin").hidden=true;$("vthanks").hidden=false;$("sup").scrollTop=0;supConfetti();
+  },900);
+}));
+$("heart").onclick=openSup;
+$("voltbtn").onclick=openSup;$("voltbtn").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openSup()}};
+$("supx").onclick=closeSup;$("supbg").onclick=closeSup;$("vback").onclick=closeSup;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sup").hidden)closeSup()});
+
 /* ---------- Données protégées + sauvegarde sur le relais avec code de récupération ---------- */
 var BK_KEYS=new Set(["manual","prices","hcs","hce","hpshare","base","meteo","notif","notifmin","relay"]);
 var bkTimer=null, bkReady=false;
