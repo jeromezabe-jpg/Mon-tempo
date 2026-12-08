@@ -277,7 +277,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
       <div class="prices" id="prices"></div>
       <div class="row" style="margin-top:12px"><label for="relay">Adresse du relais</label>
         <input id="relay" type="url" inputmode="url" placeholder="Vide = relais désactivé" style="flex:1 1 220px"></div>
-      <p class="tip">Les tarifs pré-remplis sont des exemples : remplace-les par ceux de ta facture (€/kWh TTC). Tout reste enregistré sur ton téléphone.</p>
+      <p class="tip">Tarifs pré-remplis : tarif réglementé Tempo en vigueur depuis le 1er août 2026 (€/kWh TTC). Si ton fournisseur applique d'autres prix, remplace-les par ceux de ta facture. Tout reste enregistré sur ton téléphone.</p><button class="btn" id="resetprices" style="margin-top:6px">↺ Revenir aux tarifs réglementés</button>
     </details>
   </section>
 
@@ -345,7 +345,8 @@ const TIPS={
  2:"Jour blanc : prix un peu plus élevés. Privilégie les heures creuses pour les gros appareils.",
  3:"Jour rouge : heures pleines très chères (6h-22h). Baisse le chauffage d'un ou deux degrés et décale tout en heures creuses."
 };
-const DEF_PRICES={1:[0.1325,0.1612],2:[0.1499,0.1871],3:[0.1575,0.7060]};
+// Tarif réglementé Tempo TTC en vigueur depuis le 1er août 2026 (prix [heures creuses, heures pleines])
+const DEF_PRICES={1:[0.1356,0.1654],2:[0.1536,0.1921],3:[0.1615,0.7295]};
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem("tempo_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("tempo_"+k,JSON.stringify(v))}catch(e){}if(typeof scheduleBackup==="function")scheduleBackup(k)}};
 
@@ -912,6 +913,7 @@ $("villeok").onclick=chercherVille;
 $("ville").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();chercherVille()}});
 updMeteoUI();refreshMeteo();setInterval(refreshMeteo,60*60000);
 
+$("resetprices").onclick=()=>{try{localStorage.removeItem("tempo_prices")}catch(e){}renderPrices();renderCalc();if(typeof analyse==="function")analyse();renderManRes();scheduleBackup("prices");toast("Tarifs réglementés d'août 2026 rétablis")};
 /* ---------- Données protégées + sauvegarde sur le relais avec code de récupération ---------- */
 var BK_KEYS=new Set(["manual","prices","hcs","hce","hpshare","base","meteo","notif","notifmin","relay"]);
 var bkTimer=null, bkReady=false;
