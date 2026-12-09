@@ -235,6 +235,13 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
 .vbig{font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:-.03em;line-height:1.05;margin:8px 0 4px;background:linear-gradient(90deg,var(--bleu) 0 30%,var(--blanc) 38% 62%,var(--rouge) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .vthanks p{margin:0 0 12px;color:#c9d0e6;font-size:14px;max-width:300px}
 #vconf{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+.prev .pd small{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin-top:3px}
+.ptemp{font-family:var(--mono);font-size:12px;color:var(--fg);white-space:nowrap}
+.ptag{font-family:var(--display);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:1px 7px}
+.ptag[data-f="fiable"]{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 55%,transparent)}
+.ptag[data-f="certain"]{color:#06120c;background:var(--ok);border-color:var(--ok)}
+.plegend{margin:-4px 0 12px;font-size:11.5px;color:var(--muted);line-height:2.1}
+.ptag[data-f="surveiller"]{color:#ffd84a;border-color:rgba(255,216,74,.55)}
 </style>
 </head>
 <body>
@@ -265,6 +272,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
 
   <section class="card" id="prevcard">
     <h2>Prévisions sur 7 jours</h2>
+    <p class="plegend"><span class="ptag" data-f="certain">certain</span> imposé par les règles Tempo<br><span class="ptag" data-f="fiable">fiable</span> jour proche, couleur très probable (80 % et plus)<br><span class="ptag" data-f="surveiller">à surveiller</span> jour proche, mais ça hésite entre deux couleurs<br><span class="ptag" data-f="tendance">tendance</span> jour lointain, peut encore changer</p>
     <div id="prevlist" class="prevlist"><p class="tip" style="margin:0">Chargement des prévisions…</p></div>
     <p class="tip prevsrc">Estimations, pas des couleurs officielles. Prévisions <a href="https://www.calendrier-tempo.fr" target="_blank" rel="noopener">calendrier-tempo.fr</a> (licence CC BY 4.0), mises à jour chaque jour.</p>
   </section>
@@ -931,10 +939,13 @@ function renderPrev(){
     const d=new Date(p.date+"T12:00:00");
     const jour=d.toLocaleDateString("fr-FR",{weekday:"short"}).replace(".","");
     const date=d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"}).replace(".","");
-    const temp=p.temp_moy_prevue!=null?` · ${Math.round(p.temp_moy_prevue)}&nbsp;°C`:"";
+    // Fiabilité : imposé par les règles Tempo (certain), proche (fiable) ou lointain (tendance)
+    // Fiabilité : règle Tempo (certain), jour proche et net (fiable), jour proche mais hésitant (à surveiller), jour lointain (tendance)
+    const fiab=(top>=100&&/règle/i.test(String(p.raison||"")))?"certain":p.tendance?"tendance":top>=80?"fiable":"surveiller";
+    const temp=p.temp_moy_prevue!=null?`<span class="ptemp" title="Température moyenne prévue">🌡️ ${Math.round(p.temp_moy_prevue)}&nbsp;°C</span>`:"";
     const reason=String(p.raison||"").replace(/[<>&]/g,"");
     return `<div class="prev${p.tendance?" tendance":""}" data-risk="${risk}">
-      <div class="pd">${jour} ${date}<small>${p.tendance?"tendance":"prévision"}${temp}</small></div>
+      <div class="pd">${jour} ${date}<small>${temp}<span class="ptag" data-f="${fiab}">${{certain:"certain",fiable:"fiable",surveiller:"à surveiller",tendance:"tendance"}[fiab]}</span></small></div>
       <div class="pbar" role="img" aria-label="Bleu ${b} %, blanc ${w} %, rouge ${r} %"><i class="b" style="width:${b}%"></i><i class="w" style="width:${w}%"></i><i class="r" style="width:${r}%"></i></div>
       <div class="pp" data-c="${c}">${C[c].n} ${top} %</div>
       <div class="pr">${[c!==2&&w?`Blanc ${w} %`:"",c!==3&&r?`Rouge ${r} %`:"",reason].filter(Boolean).join(" · ")}</div>
