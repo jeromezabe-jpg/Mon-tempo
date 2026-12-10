@@ -38,16 +38,7 @@ body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--body);
 #fx2{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 main{position:relative;z-index:1;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding-top:18px}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px}
-/* Menu rapide : reste collé en haut pendant le défilement */
-.qnav{position:sticky;top:0;z-index:20;display:flex;gap:6px;margin:0 -16px;padding:10px 16px 10px;overflow-x:auto;scrollbar-width:none;
-  background:linear-gradient(180deg,rgba(6,8,15,.92) 70%,rgba(6,8,15,0));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.qnav::-webkit-scrollbar{display:none}
-.qnav a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 2px 7px;border-radius:14px;font-size:11px;font-weight:600;letter-spacing:.01em;color:var(--fg);text-decoration:none;
-  background:var(--glass2);border:1px solid var(--line);transition:background .2s,border-color .2s,color .2s;white-space:nowrap}
-.qnav a span{font-size:16px;line-height:1.2}
-.qnav a.on{background:rgba(127,180,255,.16);border-color:rgba(127,180,255,.55);color:#cfe1ff}
-.qnav a:active{transform:scale(.96)}
-#prevcard,#calcard,#consocard,#alertcard,#restcard{scroll-margin-top:64px}
+
 h1{font-family:var(--display);font-weight:800;font-size:clamp(21px,6.6vw,28px);white-space:nowrap;margin:0;letter-spacing:-.03em;line-height:1;
   background:linear-gradient(90deg,var(--bleu) 0 30%,var(--blanc) 38% 62%,var(--rouge) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
 h1 span{-webkit-text-fill-color:initial;color:#ffd84a;filter:drop-shadow(0 0 8px #ffd84a88)}
@@ -113,6 +104,49 @@ select option{background:#0c1120}
 .cb{background:color-mix(in srgb,var(--bleu) 22%,transparent);color:var(--bleu2);border:1px solid color-mix(in srgb,var(--bleu) 50%,transparent)}
 .cw{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.35)}
 .cr{background:color-mix(in srgb,var(--rouge) 22%,transparent);color:#ff8f9a;border:1px solid color-mix(in srgb,var(--rouge) 55%,transparent)}
+.offline{display:flex;gap:12px;align-items:center;padding:11px 12px 11px 14px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+.offline .ico{font-size:20px}.offline div{flex:1;line-height:1.35}.offline b{display:block;font-size:14px}.offline small{color:var(--muted);font-size:12.5px}
+.offline .btn{width:40px;height:40px;padding:0;border-radius:50%;font-size:18px}
+.page{display:flex;flex-direction:column;gap:14px;animation:pgin .28s ease-out}.page[hidden]{display:none}
+@keyframes pgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;gap:4px;padding:8px max(10px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));
+  background:rgba(8,11,22,.86);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+.tabbar button{flex:1;max-width:130px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:0;border-radius:14px;background:none;color:var(--muted);font:600 11px/1.2 var(--body);cursor:pointer;transition:color .2s,background .2s}
+.tabbar button span{font-size:20px;line-height:1.1;filter:grayscale(.7);opacity:.75;transition:filter .2s,opacity .2s,transform .2s}
+.tabbar button.on{color:var(--fg);background:rgba(127,180,255,.12)}.tabbar button.on span{filter:none;opacity:1;transform:translateY(-1px) scale(1.08)}
+.lnk{background:none;border:0;color:#9cc2ff;font:600 13px var(--body);padding:4px 0;cursor:pointer}
+.links{display:flex;flex-direction:column;gap:12px}.links a{color:#9cc2ff;text-decoration:none;font-weight:600;font-size:13px}
+.qh{display:flex;justify-content:space-between;align-items:center}
+.qgrid{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px 8px;align-items:center}
+.qgrid .qc{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600}.qgrid .qc i{width:12px;height:12px;border-radius:50%}
+.qgrid .ql{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;text-align:center}
+.qgrid input{width:100%;min-width:0;text-align:center;font-family:var(--mono);font-size:14px;padding:10px 6px}
+.qsum{margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);font-size:13px;color:#c7cde3;line-height:1.45}.qsum b{color:var(--fg)}
+.onb{position:fixed;inset:0;z-index:45;background:radial-gradient(90% 60% at 50% 0%,#17204a,#06080f 70%);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 28px) 0 calc(env(safe-area-inset-bottom,0px) + 18px);overflow:hidden}
+.onb-track{flex:1;display:flex;transition:transform .45s cubic-bezier(.3,.8,.3,1)}
+.onb-s{flex:0 0 100%;padding:0 26px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.onb-art{height:200px;display:grid;place-items:center;position:relative;margin-bottom:6px}
+.onb-art .o{position:absolute;width:110px;height:110px;border-radius:50%;filter:drop-shadow(0 0 30px currentColor)}
+.onb-art .o.b{background:radial-gradient(circle at 35% 30%,#bcd6ff,#3d8bff 45%,#0d2a66);color:#3d8bff;transform:translate(-70px,18px)}
+.onb-art .o.w{background:radial-gradient(circle at 35% 30%,#fff,#d8def5 50%,#7d86a8);color:#c9d2f5;transform:translate(0,-22px) scale(1.1);z-index:1}
+.onb-art .o.r{background:radial-gradient(circle at 35% 30%,#ffc0c6,#ff3b4e 45%,#6b0b16);color:#ff3b4e;transform:translate(70px,18px)}
+.onb-t{font-family:var(--display);font-size:24px;line-height:1.15;letter-spacing:-.02em;margin:0;color:var(--fg);text-transform:none;font-weight:800}
+.onb-p{margin:0;color:#c7cde3;font-size:15px}.onb-p.small{font-size:13px;color:var(--muted)}
+.onb-l{list-style:none;margin:2px 0;padding:0;display:grid;gap:8px}.onb-l li{display:flex;gap:10px;align-items:center;font-size:14.5px;color:#c7cde3}.onb-l b{color:var(--fg)}
+.onb-l i{width:14px;height:14px;border-radius:50%;flex:none}.onb-l i.b{background:#3d8bff}.onb-l i.w{background:#eef2ff}.onb-l i.r{background:#ff3b4e}
+.onb-notif{width:min(300px,86%);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:14px 16px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 40px rgba(255,59,78,.25);animation:onbpop 2.4s ease-in-out infinite}
+.onb-notif b{display:block;font-size:14px}.onb-notif small{color:#c7cde3;font-size:12.5px}
+@keyframes onbpop{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.onb-wx{font-size:64px;display:flex;gap:18px}.onb-wx span{opacity:.8}
+.onb-main{align-self:flex-start;font-size:15px;padding:12px 18px;border-radius:999px;background:linear-gradient(90deg,#3d8bff,#7a6cff);border:0;color:#fff;font-weight:600}
+.onb-row input{flex:1}
+.onb-foot{display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:10px}
+.onb-skip{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;padding:10px 4px}
+.onb-dots{display:flex;gap:7px}.onb-dots i{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.25);transition:width .3s,background .3s}.onb-dots i.on{width:22px;background:#fff}
+.onb-next{border-radius:999px;padding:11px 18px;font-weight:600}
+.onb-grid{margin-top:4px}.onb-grid input{padding:12px 6px}
+.onb-s{overflow-y:auto}
 .err{background:color-mix(in srgb,var(--rouge) 16%,transparent);border:1px solid color-mix(in srgb,var(--rouge) 45%,transparent);color:#ffc2c8;border-radius:18px;padding:14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
 details summary{cursor:pointer;font-weight:600;color:var(--fg)}
 .prices{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 8px;align-items:center;margin-top:10px;font-size:13px}
@@ -259,6 +293,42 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
 <canvas id="fx2" aria-hidden="true"></canvas>
+<div id="onb" class="onb" hidden>
+  <div class="onb-track" id="onbtrack">
+    <section class="onb-s">
+      <div class="onb-art"><span class="o b"></span><span class="o w"></span><span class="o r"></span></div>
+      <h2 class="onb-t">Bienvenue sur Mon Tempo</h2>
+      <p class="onb-p">Avec l'option Tempo d'EDF, le prix du kWh change chaque jour selon une couleur :</p>
+      <ul class="onb-l"><li><i class="b"></i><b>300 jours bleus</b> · les moins chers</li><li><i class="w"></i><b>43 jours blancs</b> · un peu plus chers</li><li><i class="r"></i><b>22 jours rouges</b> · très chers de 6 h à 22 h</li></ul>
+      <p class="onb-p small">L'appli te donne la couleur du jour, celle de demain et une tendance sur 7 jours.</p>
+    </section>
+    <section class="onb-s">
+      <div class="onb-art"><div class="onb-notif"><b>Tempo : demain jour ROUGE 🔴</b><small>Vendredi 11 décembre. Évite les gros appareils en heures pleines.</small></div></div>
+      <h2 class="onb-t">Ne rate plus un jour rouge</h2>
+      <p class="onb-p">Reçois une notification dès que la couleur de demain est connue, même appli fermée. Et un rappel à 6 h le matin des jours rouges.</p>
+      <button class="btn onb-main" id="onbnotif">🔔 Activer les alertes</button>
+      <p class="onb-p small">Tu pourras changer ça plus tard dans « Alertes ».</p>
+    </section>
+    <section class="onb-s">
+      <h2 class="onb-t">Ton compteur Linky</h2>
+      <p class="onb-p">Note tes 6 index d'aujourd'hui : ce sera ton point de départ pour suivre ta conso et ce qu'elle te coûte.</p>
+      <div class="qgrid onb-grid"><span></span><span class="ql">Creuses</span><span class="ql">Pleines</span>
+        <span class="qc"><i style="background:var(--bleu)"></i>Bleu</span><input id="o_1_0" type="number" inputmode="decimal" placeholder="index 1"><input id="o_1_1" type="number" inputmode="decimal" placeholder="index 2">
+        <span class="qc"><i style="background:var(--blanc)"></i>Blanc</span><input id="o_2_0" type="number" inputmode="decimal" placeholder="index 3"><input id="o_2_1" type="number" inputmode="decimal" placeholder="index 4">
+        <span class="qc"><i style="background:var(--rouge)"></i>Rouge</span><input id="o_3_0" type="number" inputmode="decimal" placeholder="index 5"><input id="o_3_1" type="number" inputmode="decimal" placeholder="index 6">
+      </div>
+      <p class="onb-p small">Sur le Linky, appuie sur la touche « + » pour faire défiler les index 1 à 6. Pas sous la main ? Tu pourras le faire plus tard dans « Ma conso ».</p>
+    </section>
+    <section class="onb-s">
+      <div class="onb-art"><div class="onb-wx">❄️<span>🌧️</span><span>☀️</span></div></div>
+      <h2 class="onb-t">Un fond qui suit ta météo</h2>
+      <p class="onb-p">Pluie, neige ou soleil : l'arrière-plan s'anime selon le temps chez toi.</p>
+      <div class="row onb-row"><input id="onbville" type="text" placeholder="Ta ville" value="Metz"><button class="btn" id="onbgps">📍</button></div>
+      <p class="onb-p small">Ta position n'est jamais envoyée précisément (arrondie à 1 km environ).</p>
+    </section>
+  </div>
+  <div class="onb-foot"><button class="onb-skip" id="onbskip">Passer</button><div class="onb-dots" id="onbdots"><i class="on"></i><i></i><i></i><i></i></div><button class="btn onb-next" id="onbnext">Suivant →</button></div>
+</div>
 <div id="intro" aria-hidden="true">
   <div class="ib">
     <span class="ring"></span><span class="ring r2"></span>
@@ -274,26 +344,20 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
 
 <main>
   <header><h1>Mon Tempo <span id="voltbtn" role="button" tabindex="0" aria-label="Soutenir Mon Tempo">⚡</span></h1><div class="hd-right"><button class="heart" id="heart" aria-label="Soutenir Mon Tempo">❤️</button><span class="clock" id="clock"></span></div></header>
-  <nav class="qnav" id="qnav" aria-label="Aller à">
-    <a href="#prevcard" data-t="prevcard"><span>🔮</span>Prévisions</a>
-    <a href="#calcard" data-t="calcard"><span>📅</span>Calendrier</a>
-    <a href="#consocard" data-t="consocard"><span>⚡</span>Ma conso</a>
-    <a href="#alertcard" data-t="alertcard"><span>🔔</span>Alertes</a>
-  </nav>
 
   <div id="err" class="err" hidden><span id="errmsg">Impossible de récupérer les couleurs.</span><button class="btn" id="retry">Réessayer</button></div>
-
+  <div id="offline" class="offline" hidden><span class="ico">📡</span><div><b>Hors ligne</b><small id="offmsg"></small></div><button class="btn" id="offretry">↻</button></div>
+  <div class="page" data-page="accueil">
   <section class="days">
     <div class="day" id="d0" data-c="0"><div><div class="lbl">Aujourd'hui</div><div class="date"></div></div><div class="orb"></div><div class="col">…</div><div class="emo"></div></div>
     <div class="day" id="d1" data-c="0"><div><div class="lbl">Demain</div><div class="date"></div></div><div class="orb"></div><div class="col">…</div><div class="emo"></div></div>
   </section>
-
   <section class="card" id="nowcard">
     <h2>En ce moment</h2>
     <div class="status"><span class="dot" id="hdot"></span><div><span id="hnow">—</span><small id="hnext"></small></div></div>
     <p class="tip" id="tip"></p>
   </section>
-
+  
   <section class="card" id="prevcard">
     <h2>Prévisions sur 7 jours</h2>
     <p class="plegend"><span class="ptag" data-f="certain">certain</span> imposé par les règles Tempo<br><span class="ptag" data-f="fiable">fiable</span> jour proche, couleur très probable (80 % et plus)<br><span class="ptag" data-f="surveiller">à surveiller</span> jour proche, mais ça hésite entre deux couleurs<br><span class="ptag" data-f="tendance">tendance</span> jour lointain, peut encore changer</p>
@@ -301,26 +365,20 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
     <div id="prevlist" class="prevlist"><p class="tip" style="margin:0">Chargement des prévisions…</p></div>
     <p class="tip prevsrc">Estimations, pas des couleurs officielles. Prévisions <a href="https://www.calendrier-tempo.fr" target="_blank" rel="noopener">calendrier-tempo.fr</a> (licence CC BY 4.0), mises à jour chaque jour.</p>
   </section>
-
-  
-
-  
-  
   <div class="alertband" id="alertband" hidden></div>
-
+  </div>
+  <div class="page" data-page="cal" hidden>
   <section class="card" id="restcard">
     <h2>Jours restants · saison <span id="season"></span></h2>
     <div class="counts" id="counts"></div>
     <p class="tip" id="redinfo"></p>
   </section>
-
   <section class="card" id="calcard">
     <div class="navm"><button class="btn" id="prev" aria-label="Mois précédent">‹</button><b id="mname"></b><button class="btn" id="next" aria-label="Mois suivant">›</button></div>
     <div class="cal" id="cal"></div>
   </section>
-
-  
-
+  </div>
+  <div class="page" data-page="conso" hidden>
   <section class="card" id="consocard">
     <h2>Ma consommation</h2>
     <p class="tip" style="margin-top:0">Saisis tes kWh par couleur (sur ta facture, ou sur l'écran du Linky qui affiche 6 compteurs Tempo).</p>
@@ -375,7 +433,8 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
       <div class="row" style="margin-top:8px"><label for="bkrestore">Restaurer avec un code</label><input id="bkrestore" type="text" autocapitalize="characters" placeholder="TEMPO-XXXX-XXXX" style="flex:1 1 150px;font-family:var(--mono)"><button class="btn" id="bkok">Restaurer</button></div>
     </div>
   </section>
-
+  </div>
+  <div class="page" data-page="reglages" hidden>
   <section class="card" id="alertcard">
     <h2>Alertes</h2>
     <div class="row"><button class="btn" id="notif">🔔 Activer les alertes</button><button class="btn" id="notiftest" hidden>📨 Tester une notification</button></div>
@@ -386,16 +445,22 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
     <label class="chk" id="matinrow" hidden><input type="checkbox" id="matin"> <span id="matinlbl">Rappel à 6 h le matin des jours rouges</span></label>
     <p class="tip" id="notifinfo" hidden></p>
   </section>
-
   <section class="card" id="meteocard">
     <h2>Météo du fond</h2>
     <div class="row"><input type="checkbox" id="meteo" style="width:20px;height:20px;accent-color:var(--bleu)"><label for="meteo" style="color:var(--fg)">Selon la météo de ma position</label></div>
     <div class="row" style="margin-top:8px"><label for="ville">Ou ma ville</label><input id="ville" type="text" autocomplete="address-level2" placeholder="ex. Nancy" style="flex:1 1 140px"><button class="btn" id="villeok">OK</button></div>
     <p class="tip" id="meteoinfo"></p>
   </section>
-
+  <section class="card"><h2>À propos</h2><div class="links"><a href="confidentialite.html">🔒 Confidentialité</a><button class="lnk" id="supportlnk">❤️ Soutenir Mon Tempo</button></div></section>
   <p class="foot"><a href="confidentialite.html" style="color:inherit">Confidentialité</a> · Couleurs via <span id="src">api-couleur-tempo.fr</span> · Source&nbsp;: <a href="https://selectra.info/energie/fournisseurs/edf/tempo/api" target="_blank" rel="noopener" style="color:inherit">API Tempo Selectra</a> · <span id="upd"></span></p>
+  </div>
 </main>
+<nav class="tabbar" id="tabbar" aria-label="Pages">
+  <button data-p="accueil" class="on"><span>🏠</span>Accueil</button>
+  <button data-p="cal"><span>📅</span>Calendrier</button>
+  <button data-p="conso"><span>⚡</span>Ma conso</button>
+  <button data-p="reglages"><span>⚙️</span>Réglages</button>
+</nav>
 
 <div class="sup-bg" id="supbg" hidden></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="voltTri" x1="0" x2="1"><stop offset=".42" stop-color="#3d8bff"/><stop offset=".42" stop-color="#f4f6ff"/><stop offset=".58" stop-color="#f4f6ff"/><stop offset=".58" stop-color="#ff3b4e"/></linearGradient></defs></svg>
@@ -580,7 +645,7 @@ async function fromRelay(){
 }
 
 async function load(){
-  $("err").hidden=true;
+  $("err").hidden=true;$("offline").hidden=true;
   try{
     const now=new Date(), s=seasonOf(now), tmr=new Date(now);tmr.setDate(tmr.getDate()+1);
     const listP=getJSON(API+"/joursTempo?periode="+s).catch(()=>[]);
@@ -605,11 +670,18 @@ async function load(){
     store.set("days",days);store.set("last",{today:t,tomorrow:m,at:Date.now()});
     checkNotify();
   }catch(e){
-    const last=store.get("last",null);
-    if(last){today=last.today;tomorrow=last.tomorrow;
-      $("errmsg").textContent="Hors ligne : affichage des dernières couleurs connues ("+new Date(last.at).toLocaleString("fr-FR",{weekday:"short",hour:"2-digit",minute:"2-digit"})+").";}
-    else $("errmsg").textContent="Impossible de joindre le service Tempo. Vérifie ta connexion puis réessaie.";
-    $("err").hidden=false;
+    const last=store.get("last",null), now=new Date(), tm=new Date(now);tm.setDate(tm.getDate()+1);
+    if(last){
+      // On remet les couleurs à la bonne date : la « demain » d'hier devient « aujourd'hui »
+      const known={};[last.today,last.tomorrow].forEach(j=>{if(j&&j.dateJour&&j.codeJour)known[j.dateJour]=j.codeJour});
+      Object.assign(known,days);
+      const pick=d=>known[d]?{dateJour:d,codeJour:known[d]}:{dateJour:d,codeJour:0};
+      today=pick(iso(now));tomorrow=pick(iso(tm));
+      const quand=new Date(last.at), hier=new Date(now);hier.setDate(hier.getDate()-1);
+      const jour=iso(quand)===iso(now)?"aujourd'hui":iso(quand)===iso(hier)?"hier":quand.toLocaleDateString("fr-FR",{weekday:"long"});
+      $("offmsg").textContent="Dernière mise à jour "+jour+" à "+quand.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}).replace(":"," h ")+(tomorrow.codeJour?"":" · la couleur de demain arrivera dès le retour du réseau");
+      $("offline").hidden=false;
+    }else{$("errmsg").textContent="Impossible de joindre le service Tempo. Vérifie ta connexion puis réessaie.";$("err").hidden=false;}
   }
   render();
 }
@@ -696,7 +768,9 @@ function tick(){$("clock").textContent=new Date().toLocaleTimeString("fr-FR",{ho
 
 function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2000)}
 
-$("retry").onclick=load;
+$("retry").onclick=load;$("offretry").onclick=load;
+// Le réseau revient : on recharge tout seul
+addEventListener("online",()=>{if(!$("offline").hidden||!$("err").hidden){load();toast("De retour en ligne ✅")}});
 $("prev").onclick=()=>{viewMonth.setMonth(viewMonth.getMonth()-1);renderCal()};
 $("next").onclick=()=>{viewMonth.setMonth(viewMonth.getMonth()+1);renderCal()};
 ["hcs","hce"].forEach(id=>{$(id).value=store.get(id,$(id).value);$(id).onchange=()=>{store.set(id,$(id).value);renderHC()}});
@@ -1170,6 +1244,26 @@ $("newref").onclick=()=>{
 $("mmode").onchange=()=>{man.mode=$("mmode").value;store.set("manual",man);renderManTable()};
 $("base").addEventListener("input",renderManRes);
 renderManTable();
+/* ---------- Pages ---------- */
+// Le bouton « retour » d'Android ramène toujours à l'Accueil (une seule page empilée)
+let curPage="accueil";
+function showPage(p){
+  curPage=p;
+  document.querySelectorAll(".page").forEach(el=>el.hidden=el.dataset.page!==p);
+  document.querySelectorAll("#tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
+  scrollTo(0,0);
+}
+function goPage(p){
+  if(p===curPage)return scrollTo({top:0,behavior:"smooth"});
+  if(p==="accueil"){history.back();return}
+  if(curPage==="accueil")history.pushState({p},"","#"+p);else history.replaceState({p},"","#"+p);
+  showPage(p);
+}
+document.querySelectorAll("#tabbar button").forEach(b=>b.onclick=()=>goPage(b.dataset.p));
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>goPage(b.dataset.go));
+addEventListener("popstate",e=>showPage(e.state&&e.state.p||"accueil"));
+history.replaceState({p:"accueil"},"",location.pathname+location.search);
+if($("supportlnk"))$("supportlnk").onclick=()=>$("heart").click();
 
 initSW().then(async()=>{
   if(swReg&&swReg.active)swReg.active.postMessage({type:"relay",url:relayURL()});
@@ -1184,14 +1278,23 @@ setInterval(load,30*60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 </script>
 <script>
-/* Menu rapide : défilement doux et bouton actif selon la partie visible */
-(()=>{const nav=document.getElementById("qnav");if(!nav)return;const links=[...nav.querySelectorAll("a")];
-  links.forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const t=document.getElementById(a.dataset.t);if(t){t.scrollIntoView({behavior:"smooth",block:"start"});links.forEach(x=>x.classList.toggle("on",x===a))}}));
-  const upd=()=>{let cur=null;const y=nav.getBoundingClientRect().bottom+40;
-    links.forEach(a=>{const t=document.getElementById(a.dataset.t);if(t&&t.getBoundingClientRect().top<=y)cur=a});
-    if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)cur=links[links.length-1]; // tout en bas : dernier bouton
-    links.forEach(a=>a.classList.toggle("on",a===cur))};
-  addEventListener("scroll",upd,{passive:true});upd();})();
+/* Accueil des nouveaux utilisateurs (4 écrans) */
+(()=>{const el=document.getElementById("onb");if(!el)return;let k=0;const N=4;
+  const go=i=>{k=i;document.getElementById("onbtrack").style.transform=`translateX(${-100*k}%)`;
+    [...document.querySelectorAll("#onbdots i")].forEach((d,j)=>d.classList.toggle("on",j===k));
+    document.getElementById("onbnext").textContent=k===N-1?"C'est parti ✨":"Suivant →";document.getElementById("onbskip").style.visibility=k===N-1?"hidden":"visible"};
+  window.__onb=go;
+  const fin=()=>{
+    // Index saisis : ils deviennent la référence du jour
+    const v={};let any=false;[1,2,3].forEach(c=>[0,1].forEach(h=>{const x=document.getElementById(`o_${c}_${h}`).value;if(x!==""){v[c+"_"+h]={a:+x};any=true}}));
+    if(any){man={mode:"idx",ref:iso(new Date()),v};store.set("manual",man);renderManTable();if(typeof scheduleBackup==="function")scheduleBackup("manual")}
+    const vi=document.getElementById("onbville").value.trim();
+    if(vi&&vi.toLowerCase()!=="metz"){$("ville").value=vi;$("villeok").click()}
+    el.hidden=true;try{localStorage.setItem("tempo_onb","1")}catch(e){}};
+  document.getElementById("onbnext").onclick=()=>k<N-1?go(k+1):fin();document.getElementById("onbskip").onclick=fin;
+  document.getElementById("onbnotif").onclick=()=>{$("notif").click()};
+  document.getElementById("onbgps").onclick=()=>{if(!$("meteo").checked)$("meteo").click()};
+  if(localStorage.getItem("tempo_onb")!=="1"&&localStorage.getItem("tempo_last")===null)el.hidden=false;})();
 </script>
 </body>
 </html>
