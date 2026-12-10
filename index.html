@@ -272,6 +272,12 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
     <div class="day" id="d1" data-c="0"><div><div class="lbl">Demain</div><div class="date"></div></div><div class="orb"></div><div class="col">…</div><div class="emo"></div></div>
   </section>
 
+  <section class="card" id="nowcard">
+    <h2>En ce moment</h2>
+    <div class="status"><span class="dot" id="hdot"></span><div><span id="hnow">—</span><small id="hnext"></small></div></div>
+    <p class="tip" id="tip"></p>
+  </section>
+
   <section class="card" id="prevcard">
     <h2>Prévisions sur 7 jours</h2>
     <p class="plegend"><span class="ptag" data-f="certain">certain</span> imposé par les règles Tempo<br><span class="ptag" data-f="fiable">fiable</span> jour proche, couleur très probable (80 % et plus)<br><span class="ptag" data-f="surveiller">à surveiller</span> jour proche, mais ça hésite entre deux couleurs<br><span class="ptag" data-f="tendance">tendance</span> jour lointain, peut encore changer</p>
@@ -280,30 +286,11 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
     <p class="tip prevsrc">Estimations, pas des couleurs officielles. Prévisions <a href="https://www.calendrier-tempo.fr" target="_blank" rel="noopener">calendrier-tempo.fr</a> (licence CC BY 4.0), mises à jour chaque jour.</p>
   </section>
 
-  <section class="card" id="alertcard">
-    <h2>Alertes et partage</h2>
-    <div class="row"><button class="btn" id="notif">🔔 Activer les alertes</button><button class="btn" id="notiftest" hidden>📨 Tester une notification</button><button class="btn" id="share">📋 Copier la couleur de demain</button></div>
-    <div class="row" id="filterrow" style="margin-top:10px" hidden>
-      <label for="notifmin">Me prévenir pour</label>
-      <select id="notifmin"><option value="1">Toutes les couleurs</option><option value="2">Blanc et rouge</option><option value="3">Rouge uniquement</option></select>
-    </div>
-    <label class="chk" id="matinrow" hidden><input type="checkbox" id="matin"> <span id="matinlbl">Rappel à 6 h le matin des jours rouges</span></label>
-    <p class="tip" id="notifinfo" hidden></p>
-  </section>
+  
 
-  <section class="card" id="nowcard">
-    <h2>En ce moment</h2>
-    <div class="status"><span class="dot" id="hdot"></span><div><span id="hnow">—</span><small id="hnext"></small></div></div>
-    <p class="tip" id="tip"></p>
-  </section>
-  <section class="card" id="meteocard">
-    <h2>Météo du fond</h2>
-    <div class="row"><input type="checkbox" id="meteo" style="width:20px;height:20px;accent-color:var(--bleu)"><label for="meteo" style="color:var(--fg)">Selon la météo de ma position</label></div>
-    <div class="row" style="margin-top:8px"><label for="ville">Ou ma ville</label><input id="ville" type="text" autocomplete="address-level2" placeholder="ex. Nancy" style="flex:1 1 140px"><button class="btn" id="villeok">OK</button></div>
-    <p class="tip" id="meteoinfo"></p>
-  </section>
+  
+  
   <div class="alertband" id="alertband" hidden></div>
-
 
   <section class="card">
     <h2>Jours restants · saison <span id="season"></span></h2>
@@ -316,38 +303,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
     <div class="cal" id="cal"></div>
   </section>
 
-  <section class="card">
-    <h2>Combien ça coûte ?</h2>
-    <div class="row">
-      <label for="appl">Appareil</label>
-      <select id="appl">
-        <option value="0.9">Lave-linge (cycle 40°)</option>
-        <option value="2.5">Sèche-linge</option>
-        <option value="1.2">Lave-vaisselle</option>
-        <option value="1.5">Four (1 h)</option>
-        <option value="2">Radiateur 2 kW (1 h)</option>
-        <option value="7">Recharge voiture (+40 km)</option>
-        <option value="2.2">Ballon d'eau chaude (1 h)</option>
-      </select>
-      <input id="kwh" type="number" step="0.1" min="0" inputmode="decimal" style="width:80px" aria-label="kWh"> <label for="kwh">kWh</label>
-    </div>
-    <div class="row" style="margin-top:8px"><label for="when">Créneau</label>
-      <select id="when"><option value="hp">Heures pleines</option><option value="hc">Heures creuses</option></select></div>
-    <div class="calc-out" id="calc"></div>
-    <details style="margin-top:12px">
-      <summary>Mes tarifs</summary>
-      <p class="tip" style="margin-top:10px">Heures creuses Tempo : <b>22 h → 6 h</b>, tous les jours, partout en France.</p>
-      <div class="prices" id="prices"></div>
-      <div class="row" style="margin-top:12px"><label for="relay">Adresse du relais</label>
-        <input id="relay" type="url" inputmode="url" placeholder="Vide = relais désactivé" style="flex:1 1 220px"></div>
-      <p class="tip">Tarifs pré-remplis : tarif réglementé Tempo en vigueur depuis le 1er août 2026 (€/kWh TTC). Si ton fournisseur applique d'autres prix, remplace-les par ceux de ta facture. Tout reste enregistré sur ton téléphone.</p><button class="btn" id="resetprices" style="margin-top:6px">↺ Revenir aux tarifs réglementés</button>
-      <details class="adv" style="margin-top:12px">
-        <summary>Options avancées</summary>
-        <div class="row" style="margin-top:10px"><label for="hcs">HC de</label><input id="hcs" type="time" value="22:00"><label for="hce">à</label><input id="hce" type="time" value="06:00"></div>
-        <p class="tip">À ne modifier que si ton compteur est réglé autrement (très rare en Tempo).</p>
-      </details>
-    </details>
-  </section>
+  
 
   <section class="card">
     <h2>Ma consommation</h2>
@@ -382,6 +338,19 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
     </div>
     <div id="conso" style="margin-top:12px"></div>
     </details>
+    <details style="margin-top:12px">
+      <summary>Mes tarifs</summary>
+      <p class="tip" style="margin-top:10px">Heures creuses Tempo : <b>22 h → 6 h</b>, tous les jours, partout en France.</p>
+      <div class="prices" id="prices"></div>
+      <div class="row" style="margin-top:12px"><label for="relay">Adresse du relais</label>
+        <input id="relay" type="url" inputmode="url" placeholder="Vide = relais désactivé" style="flex:1 1 220px"></div>
+      <p class="tip">Tarifs pré-remplis : tarif réglementé Tempo en vigueur depuis le 1er août 2026 (€/kWh TTC). Si ton fournisseur applique d'autres prix, remplace-les par ceux de ta facture. Tout reste enregistré sur ton téléphone.</p><button class="btn" id="resetprices" style="margin-top:6px">↺ Revenir aux tarifs réglementés</button>
+      <details class="adv" style="margin-top:12px">
+        <summary>Options avancées</summary>
+        <div class="row" style="margin-top:10px"><label for="hcs">HC de</label><input id="hcs" type="time" value="22:00"><label for="hce">à</label><input id="hce" type="time" value="06:00"></div>
+        <p class="tip">À ne modifier que si ton compteur est réglé autrement (très rare en Tempo).</p>
+      </details>
+    </details>
     <div class="backup" id="backupbox">
       <h2 style="margin:0 0 6px">Sauvegarde de mes données</h2>
       <p class="tip" style="margin:0">Index, tarifs, ville et alertes sont sauvegardés automatiquement. <b>Note ce code</b> : il permet de tout retrouver si l'appli perd ses données ou si tu changes de téléphone.</p>
@@ -389,6 +358,24 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
       <p class="tip" id="bkinfo" style="margin-top:4px"></p>
       <div class="row" style="margin-top:8px"><label for="bkrestore">Restaurer avec un code</label><input id="bkrestore" type="text" autocapitalize="characters" placeholder="TEMPO-XXXX-XXXX" style="flex:1 1 150px;font-family:var(--mono)"><button class="btn" id="bkok">Restaurer</button></div>
     </div>
+  </section>
+
+  <section class="card" id="alertcard">
+    <h2>Alertes et partage</h2>
+    <div class="row"><button class="btn" id="notif">🔔 Activer les alertes</button><button class="btn" id="notiftest" hidden>📨 Tester une notification</button><button class="btn" id="share">📋 Copier la couleur de demain</button></div>
+    <div class="row" id="filterrow" style="margin-top:10px" hidden>
+      <label for="notifmin">Me prévenir pour</label>
+      <select id="notifmin"><option value="1">Toutes les couleurs</option><option value="2">Blanc et rouge</option><option value="3">Rouge uniquement</option></select>
+    </div>
+    <label class="chk" id="matinrow" hidden><input type="checkbox" id="matin"> <span id="matinlbl">Rappel à 6 h le matin des jours rouges</span></label>
+    <p class="tip" id="notifinfo" hidden></p>
+  </section>
+
+  <section class="card" id="meteocard">
+    <h2>Météo du fond</h2>
+    <div class="row"><input type="checkbox" id="meteo" style="width:20px;height:20px;accent-color:var(--bleu)"><label for="meteo" style="color:var(--fg)">Selon la météo de ma position</label></div>
+    <div class="row" style="margin-top:8px"><label for="ville">Ou ma ville</label><input id="ville" type="text" autocomplete="address-level2" placeholder="ex. Nancy" style="flex:1 1 140px"><button class="btn" id="villeok">OK</button></div>
+    <p class="tip" id="meteoinfo"></p>
   </section>
 
   <p class="foot"><a href="confidentialite.html" style="color:inherit">Confidentialité</a> · Couleurs via <span id="src">api-couleur-tempo.fr</span> · Source&nbsp;: <a href="https://selectra.info/energie/fournisseurs/edf/tempo/api" target="_blank" rel="noopener" style="color:inherit">API Tempo Selectra</a> · <span id="upd"></span></p>
@@ -676,10 +663,7 @@ function renderPrices(){
   $("prices").querySelectorAll("input").forEach(i=>i.addEventListener("input",()=>{
     const np={};[1,2,3].forEach(c=>np[c]=[+$("p"+c+"0").value||0,+$("p"+c+"1").value||0]);store.set("prices",np);renderCalc();analyse();renderManRes();}));
 }
-function renderCalc(){
-  const k=+$("kwh").value||0, idx=$("when").value==="hc"?0:1, p=prices();
-  $("calc").innerHTML=[[1,"cb"],[2,"cw"],[3,"cr"]].map(([c,cl])=>`<div class="${cl}"><small>${C[c].n}</small>${(k*p[c][idx]).toFixed(2).replace(".",",")} €</div>`).join("");
-}
+function renderCalc(){} // calculateur retiré
 
 function mins(s){const[h,m]=s.split(":").map(Number);return h*60+m}
 function inHC(d){const a=mins($("hcs").value),b=mins($("hce").value),x=d.getHours()*60+d.getMinutes();return a<b?(x>=a&&x<b):(x>=a||x<b)}
@@ -704,10 +688,7 @@ $("share").onclick=async()=>{
 $("retry").onclick=load;
 $("prev").onclick=()=>{viewMonth.setMonth(viewMonth.getMonth()-1);renderCal()};
 $("next").onclick=()=>{viewMonth.setMonth(viewMonth.getMonth()+1);renderCal()};
-$("appl").onchange=()=>{$("kwh").value=$("appl").value;renderCalc()};
-$("kwh").oninput=renderCalc; $("when").onchange=renderCalc;
 ["hcs","hce"].forEach(id=>{$(id).value=store.get(id,$(id).value);$(id).onchange=()=>{store.set(id,$(id).value);renderHC()}});
-$("kwh").value=$("appl").value;
 /* ---------- Alertes ---------- */
 let swReg=null;
 async function initSW(){
