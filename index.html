@@ -158,6 +158,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
 .lsplit i{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;font-style:normal}
 .lsplit .sc{background:#5b4fd6}.lsplit .sp{background:#e8be2c}
 .lsplit b{font-size:11.5px;white-space:nowrap;color:#fff}.lsplit .sp b{color:#1a1500}
+.msub{margin:18px 0 8px;padding-top:14px;border-top:1px solid var(--line);font-family:var(--display);font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:var(--muted);font-weight:600}
 .err{background:color-mix(in srgb,var(--rouge) 16%,transparent);border:1px solid color-mix(in srgb,var(--rouge) 45%,transparent);color:#ffc2c8;border-radius:18px;padding:14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
 details summary{cursor:pointer;font-weight:600;color:var(--fg)}
 .prices{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 8px;align-items:center;margin-top:10px;font-size:13px}
@@ -392,6 +393,8 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
   <div class="page" data-page="conso" hidden>
   <section class="card" id="consocard">
     <h2>Ma consommation</h2>
+    <div id="msaisie">
+    <h3 class="msub" id="msub" hidden>✏️ Mes index</h3>
     <p class="tip" style="margin-top:0">Saisis tes kWh par couleur (sur ta facture, ou sur l'écran du Linky qui affiche 6 compteurs Tempo).</p>
     <div class="row" style="margin-top:8px">
       <label for="mmode">Je saisis</label>
@@ -406,6 +409,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
     <div class="row" style="margin-top:8px">
       <label for="base">Prix option Base pour comparer</label>
       <input id="base" type="number" step="0.0001" value="0.1940" style="width:90px"> <label for="base">€/kWh</label>
+    </div>
     </div>
     <div id="mres" style="margin-top:12px"></div>
     <details style="margin-top:6px">
@@ -1260,8 +1264,16 @@ renderManTable();
 /* ---------- Pages ---------- */
 // Le bouton « retour » d'Android ramène toujours à l'Accueil (une seule page empilée)
 let curPage="accueil";
+// Ma conso : s'il y a déjà des valeurs, les résultats passent en haut et la saisie en dessous
+function placeSaisie(){
+  const sa=$("msaisie"),re=$("mres");if(!sa||!re)return;
+  const has=Object.values(man.v||{}).some(v=>v&&((man.mode==="idx"&&v.b!=null)||(man.mode!=="idx"&&v.k)));
+  if(has&&sa.nextElementSibling===re)re.after(sa);
+  if(!has&&re.nextElementSibling===sa)re.before(sa);
+  $("msub").hidden=!has;
+}
 function showPage(p){
-  curPage=p;
+  curPage=p;if(p==="conso")placeSaisie();
   document.querySelectorAll(".page").forEach(el=>el.hidden=el.dataset.page!==p);
   document.querySelectorAll("#tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
   scrollTo(0,0);
@@ -1276,6 +1288,7 @@ document.querySelectorAll("#tabbar button").forEach(b=>b.onclick=()=>goPage(b.da
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>goPage(b.dataset.go));
 addEventListener("popstate",e=>showPage(e.state&&e.state.p||"accueil"));
 history.replaceState({p:"accueil"},"",location.pathname+location.search);
+placeSaisie();
 if($("supportlnk"))$("supportlnk").onclick=()=>$("heart").click();
 
 initSW().then(async()=>{
