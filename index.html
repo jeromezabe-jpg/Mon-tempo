@@ -1155,7 +1155,21 @@ $("supx").onclick=closeSup;$("supbg").onclick=closeSup;$("vback").onclick=closeS
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sup").hidden)closeSup()});
 
 /* ---------- Données protégées + sauvegarde sur le relais avec code de récupération ---------- */
-var BK_KEYS=new Set(["manual","prices","hcs","hce","hpshare","base","meteo","notif","notifmin","matin","relay"]);
+var BK_KEYS=new Set(["manual","prices","hcs","hce","hpshare","base","meteo","notif","notifmin","matin"]);
+// Restauration : on ne garde que des valeurs du bon type (jamais de texte libre injecté dans la page)
+function bkClean(k,v){
+  const num=x=>{x=+x;return isFinite(x)?x:undefined}, nn=x=>x==null||x===""?undefined:num(x);
+  switch(k){
+    case "prices":{if(!v||typeof v!=="object")return;const o={};for(const c of [1,2,3]){const a=v[c];if(!Array.isArray(a)||a.length!==2)return;const x=num(a[0]),y=num(a[1]);if(x==null||y==null)return;o[c]=[x,y]}return o}
+    case "manual":{if(!v||typeof v!=="object")return;const o={mode:v.mode==="kwh"?"kwh":"idx",ref:/^\d{4}-\d{2}-\d{2}$/.test(v.ref||"")?v.ref:"",v:{}};
+      for(const c of [1,2,3])for(const h of [0,1]){const e=v.v&&v.v[c+"_"+h];if(e&&typeof e==="object")o.v[c+"_"+h]={a:nn(e.a),b:nn(e.b),k:nn(e.k)}}return o}
+    case "meteo":{if(!v||typeof v!=="object")return;return {on:!!v.on,lat:nn(v.lat),lon:nn(v.lon),ville:typeof v.ville==="string"?v.ville.slice(0,60):undefined}}
+    case "hcs":case "hce":return /^\d{2}:\d{2}$/.test(v)?v:undefined;
+    case "hpshare":case "base":return num(v);
+    case "notif":case "matin":return !!v;
+    case "notifmin":return [1,2,3].includes(+v)?+v:1;
+  }
+}
 var bkTimer=null, bkReady=false;
 function bkCode(){let c=store.get("bkcode",null);if(!c){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(8);crypto.getRandomValues(r);c=Array.from(r,x=>A[x%A.length]).join("");store.set("bkcode",c)}return c}
 function bkPretty(c){return "TEMPO-"+c.slice(0,4)+"-"+c.slice(4)}
@@ -1180,7 +1194,7 @@ $("bkok").onclick=async()=>{
     const j=await getJSON(relayBase()+"/backup?code="+code);
     if(j.status!=="ok"||!j.data)throw new Error();
     bkReady=false;
-    Object.entries(j.data).forEach(([k,v])=>{if(BK_KEYS.has(k))store.set(k,v)});
+    Object.entries(j.data).forEach(([k,v])=>{if(!BK_KEYS.has(k))return;const c=bkClean(k,v);if(c!==undefined)store.set(k,c)});
     store.set("bkcode",code);store.set("bkat",j.at||Date.now());
     toast("Données restaurées ✅");setTimeout(()=>location.reload(),900);
   }catch(e){toast(String(e&&e.message)==="429"?"Trop d'essais : patiente une minute avant de réessayer":"Aucune sauvegarde trouvée pour ce code");$("bkok").disabled=false}
