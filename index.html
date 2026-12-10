@@ -242,6 +242,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
 .ptag[data-f="fiable"]{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 55%,transparent)}
 .ptag[data-f="certain"]{color:#06120c;background:var(--ok);border-color:var(--ok)}
 .plegend{margin:-4px 0 12px;font-size:11.5px;color:var(--muted);line-height:2.1}
+.ptemp-l{display:inline-block;width:1.4em;text-align:center}
 .ptag[data-f="surveiller"]{color:#ffd84a;border-color:rgba(255,216,74,.55)}
 </style>
 </head>
@@ -273,7 +274,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
 
   <section class="card" id="prevcard">
     <h2>Prévisions sur 7 jours</h2>
-    <p class="plegend"><span class="ptag" data-f="certain">certain</span> imposé par les règles Tempo<br><span class="ptag" data-f="fiable">fiable</span> jour proche, couleur très probable (80 % et plus)<br><span class="ptag" data-f="surveiller">à surveiller</span> jour proche, mais ça hésite entre deux couleurs<br><span class="ptag" data-f="tendance">tendance</span> jour lointain, peut encore changer</p>
+    <p class="plegend"><span class="ptag" data-f="certain">certain</span> imposé par les règles Tempo<br><span class="ptag" data-f="fiable">fiable</span> jour proche, couleur très probable (80 % et plus)<br><span class="ptag" data-f="surveiller">à surveiller</span> jour proche, mais ça hésite entre deux couleurs<br><span class="ptag" data-f="tendance">tendance</span> jour lointain, peut encore changer<br><span class="ptemp-l">🌡️</span> température moyenne prévue pour toute la France : c'est elle qui guide RTE pour choisir la couleur, pas la météo de ta ville</p>
     <div id="prevlist" class="prevlist"><p class="tip" style="margin:0">Chargement des prévisions…</p></div>
     <p class="tip prevsrc">Estimations, pas des couleurs officielles. Prévisions <a href="https://www.calendrier-tempo.fr" target="_blank" rel="noopener">calendrier-tempo.fr</a> (licence CC BY 4.0), mises à jour chaque jour.</p>
   </section>
@@ -432,8 +433,6 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
 <script>
 /* ---------- Intro : couleur du jour connue, passage au toucher, retrait après l'animation ---------- */
 (()=>{const el=document.getElementById("intro");if(!el)return;
-  try{const l=JSON.parse(localStorage.getItem("tempo_last")||"null");const c=l&&l.today&&l.today.codeJour;
-    if(c){el.dataset.c=c;document.getElementById("introsub").textContent="Aujourd'hui · jour "+["","bleu","blanc","rouge"][c]}}catch(e){}
   const done=()=>el.remove();
   el.addEventListener("click",()=>{el.classList.add("skip");setTimeout(done,260)});
   el.addEventListener("animationend",e=>{if(e.target===el)done()});
