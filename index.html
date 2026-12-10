@@ -71,6 +71,7 @@ h2{font-family:var(--display);font-size:11px;text-transform:uppercase;letter-spa
 .dot{width:12px;height:12px;border-radius:50%;background:var(--ok);flex:none;box-shadow:0 0 12px currentColor}
 .status small{display:block;font-weight:400;color:var(--muted);font-family:var(--mono);font-size:12px}
 .tip{margin:12px 0 0;color:var(--muted);font-size:14px}
+.chk{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:14px;color:var(--muted);cursor:pointer}.chk input{width:18px;height:18px;accent-color:var(--accent,#7fb4ff);flex:none}
 .counts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .cnt{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:12px 10px}
 .cnt .n{font-family:var(--display);font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
@@ -284,6 +285,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
       <label for="notifmin">Me prévenir pour</label>
       <select id="notifmin"><option value="1">Toutes les couleurs</option><option value="2">Blanc et rouge</option><option value="3">Rouge uniquement</option></select>
     </div>
+    <label class="chk" id="matinrow" hidden><input type="checkbox" id="matin"> <span id="matinlbl">Rappel à 6 h le matin des jours rouges</span></label>
     <p class="tip" id="notifinfo" hidden></p>
   </section>
 
@@ -331,12 +333,17 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
       <select id="when"><option value="hp">Heures pleines</option><option value="hc">Heures creuses</option></select></div>
     <div class="calc-out" id="calc"></div>
     <details style="margin-top:12px">
-      <summary>Mes tarifs et heures creuses</summary>
-      <div class="row" style="margin-top:10px"><label for="hcs">HC de</label><input id="hcs" type="time" value="22:00"><label for="hce">à</label><input id="hce" type="time" value="06:00"></div>
+      <summary>Mes tarifs</summary>
+      <p class="tip" style="margin-top:10px">Heures creuses Tempo : <b>22 h → 6 h</b>, tous les jours, partout en France.</p>
       <div class="prices" id="prices"></div>
       <div class="row" style="margin-top:12px"><label for="relay">Adresse du relais</label>
         <input id="relay" type="url" inputmode="url" placeholder="Vide = relais désactivé" style="flex:1 1 220px"></div>
       <p class="tip">Tarifs pré-remplis : tarif réglementé Tempo en vigueur depuis le 1er août 2026 (€/kWh TTC). Si ton fournisseur applique d'autres prix, remplace-les par ceux de ta facture. Tout reste enregistré sur ton téléphone.</p><button class="btn" id="resetprices" style="margin-top:6px">↺ Revenir aux tarifs réglementés</button>
+      <details class="adv" style="margin-top:12px">
+        <summary>Options avancées</summary>
+        <div class="row" style="margin-top:10px"><label for="hcs">HC de</label><input id="hcs" type="time" value="22:00"><label for="hce">à</label><input id="hce" type="time" value="06:00"></div>
+        <p class="tip">À ne modifier que si ton compteur est réglé autrement (très rare en Tempo).</p>
+      </details>
     </details>
   </section>
 
@@ -578,6 +585,7 @@ async function load(){
     let t,m;
     if(kw&&kw.today.dateJour===iso(now)){
       t=kw.today;m=kw.tomorrow;
+      if(kw.season&&kw.season.remaining)store.set("seasonsel",{...kw.season,day:iso(now)});
       // Le relais n'a pas encore la couleur de demain : on tente les autres sources
       if(!m.codeJour){try{const r=await getDay("tomorrow",iso(tmr));if(r.j.codeJour)m=r.j}catch(e){}}
       source=(kw.source==="selectra.info"?"Selectra":"relais")+(m.provisoire?" · demain provisoire jusqu'à 10 h 30":"");
@@ -632,10 +640,15 @@ function renderCounts(){
   const quota={1:leap?301:300,2:43,3:22}, used={1:0,2:0,3:0};
   const todayIso=iso(new Date());
   Object.entries(days).forEach(([d,c])=>{if(d<=todayIso&&seasonOf(new Date(d+"T12:00:00"))===s&&used[c]!==undefined)used[c]++});
+  // Décompte officiel Selectra (du jour) s'il est disponible, sinon notre propre calcul
+  const sel=store.get("seasonsel",null), left={};
+  if(sel&&sel.day===todayIso&&sel.remaining&&sel.elapsed&&sel.quotas){
+    [1,2,3].forEach(c=>{quota[c]=+sel.quotas[c]||quota[c];used[c]=+sel.elapsed[c]||0;left[c]=+sel.remaining[c]});
+  }
   $("counts").innerHTML=[1,2,3].map(c=>{
-    const left=Math.max(0,quota[c]-used[c]),pct=used[c]/quota[c]*100;
+    const rest=left[c]!==undefined&&!isNaN(left[c])?left[c]:Math.max(0,quota[c]-used[c]),pct=used[c]/quota[c]*100;
     const col=c===1?"var(--bleu)":c===2?"var(--blanc)":"var(--rouge)";
-    return `<div class="cnt"><div class="n">${left}</div><div class="t">${C[c].n} restants · ${used[c]} passés</div><div class="bar"><i style="width:${pct}%;background:${col}"></i></div></div>`;
+    return `<div class="cnt"><div class="n">${rest}</div><div class="t">${C[c].n} restants · ${used[c]} passés</div><div class="bar"><i style="width:${pct}%;background:${col}"></i></div></div>`;
   }).join("");
   // Fin des jours rouges : 31 mars
   const end=new Date(y+1,2,31,23,59), start=new Date(y,10,1);
@@ -704,6 +717,7 @@ async function initSW(){
 function notifOn(){return store.get("notif",false)}
 function pushOn(){return store.get("push",false)}
 function notifMin(){return +store.get("notifmin",1)||1}
+function matinOn(){return store.get("matin",true)!==false}
 const NOTIF_OPTS={icon:"icon-192.png",badge:"badge-96.png"};
 function updNotifUI(){
   const on=notifOn();
@@ -711,11 +725,13 @@ function updNotifUI(){
   $("notiftest").hidden=!(on&&pushOn());
   $("filterrow").hidden=!on;
   $("notifmin").value=String(notifMin());
+  $("matinrow").hidden=!(on&&pushOn());
+  $("matin").checked=matinOn();
   const i=$("notifinfo");
   if(!on){i.hidden=true;return}
   i.hidden=false;
   i.textContent=pushOn()
-    ?"Alertes actives, même appli fermée : tu es prévenu dès la pré-annonce du matin (vers 6 h 30), puis en cas de changement avant 10 h 30."
+    ?"Alertes actives, même appli fermée : tu es prévenu dès la pré-annonce du matin (vers 6 h 30), puis en cas de changement avant 10 h 30."+(matinOn()?" Et un rappel à 6 h le matin des jours rouges.":"")
     :swReg?"Alertes actives quand l'appli est ouverte ou en arrière-plan. Les alertes appli fermée n'ont pas pu être activées sur ce téléphone."
           :"Alertes actives tant que l'appli reste ouverte. Pour les recevoir appli fermée, ouvre l'appli depuis son adresse en ligne.";
 }
@@ -739,7 +755,8 @@ async function subscribePush(){
       const {key}=await getJSON(relayBase()+"/vapid");
       sub=await swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(key)});
     }
-    const r=await fetch(relayBase()+"/subscribe",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...sub.toJSON(),min:notifMin()})});
+    const r=await fetch(relayBase()+"/subscribe",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...sub.toJSON(),min:notifMin(),matin:matinOn()})});
+    if(r.status===429)return pushOn(); // trop de demandes : on garde l'abonnement existant
     if(!r.ok)throw new Error(r.status);
     store.set("push",true);return true;
   }catch(e){store.set("push",false);return false}
@@ -788,7 +805,13 @@ $("notifmin").onchange=async()=>{
   store.set("notifmin",+$("notifmin").value);
   const labels={1:"toutes les couleurs",2:"jours blancs et rouges",3:"jours rouges uniquement"};
   if(pushOn())await subscribePush();
+  updNotifUI();
   toast("Alertes : "+labels[notifMin()]);
+};
+$("matin").onchange=async()=>{
+  store.set("matin",$("matin").checked);
+  if(pushOn())await subscribePush();
+  toast($("matin").checked?"Rappel du matin activé ☀️":"Rappel du matin coupé");
 };
 $("notiftest").onclick=async()=>{
   $("notiftest").disabled=true;
@@ -796,6 +819,7 @@ $("notiftest").onclick=async()=>{
     const sub=await swReg.pushManager.getSubscription();
     if(!sub)throw new Error("no sub");
     const r=await fetch(relayBase()+"/test",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({endpoint:sub.endpoint})});
+    if(r.status===429){toast("Trop de tests d'affilée : réessaie dans une minute");$("notiftest").disabled=false;return}
     const j=await r.json();
     if(j.status==="ok")toast("Test envoyé : la notification arrive dans quelques secondes");
     else{await subscribePush();toast("Échec du test. Réabonnement fait, réessaie dans un instant.")}
@@ -1050,7 +1074,7 @@ $("supx").onclick=closeSup;$("supbg").onclick=closeSup;$("vback").onclick=closeS
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sup").hidden)closeSup()});
 
 /* ---------- Données protégées + sauvegarde sur le relais avec code de récupération ---------- */
-var BK_KEYS=new Set(["manual","prices","hcs","hce","hpshare","base","meteo","notif","notifmin","relay"]);
+var BK_KEYS=new Set(["manual","prices","hcs","hce","hpshare","base","meteo","notif","notifmin","matin","relay"]);
 var bkTimer=null, bkReady=false;
 function bkCode(){let c=store.get("bkcode",null);if(!c){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(8);crypto.getRandomValues(r);c=Array.from(r,x=>A[x%A.length]).join("");store.set("bkcode",c)}return c}
 function bkPretty(c){return "TEMPO-"+c.slice(0,4)+"-"+c.slice(4)}
@@ -1078,7 +1102,7 @@ $("bkok").onclick=async()=>{
     Object.entries(j.data).forEach(([k,v])=>{if(BK_KEYS.has(k))store.set(k,v)});
     store.set("bkcode",code);store.set("bkat",j.at||Date.now());
     toast("Données restaurées ✅");setTimeout(()=>location.reload(),900);
-  }catch(e){toast("Aucune sauvegarde trouvée pour ce code");$("bkok").disabled=false}
+  }catch(e){toast(String(e&&e.message)==="429"?"Trop d'essais : patiente une minute avant de réessayer":"Aucune sauvegarde trouvée pour ce code");$("bkok").disabled=false}
 };
 // Demande à Chrome de ne jamais effacer les données de l'appli pour faire de la place
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}

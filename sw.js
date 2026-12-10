@@ -1,5 +1,5 @@
 // Service worker de « Mon Tempo » : appli hors ligne + réception des notifications push.
-const CACHE = "mon-tempo-v4";
+const CACHE = "mon-tempo-v5";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./badge-96.png"];
 const DEFAULT_RELAY = "https://mon-tempo.jerome-zabe.workers.dev";
 const OPTS = { icon: "icon-192.png", badge: "badge-96.png", vibrate: [200, 100, 200] };
@@ -26,17 +26,33 @@ async function relay() {
   return DEFAULT_RELAY;
 }
 
-// Notification push envoyée par le relais : on lit le message à afficher
+// Messages déjà affichés (pour ne jamais montrer deux fois le même, ni en rater un si le téléphone dormait)
+async function vus(liste) {
+  const c = await caches.open("tempo-state");
+  if (liste) return c.put("/vus", new Response(JSON.stringify(liste.slice(-20))));
+  try { const r = await c.match("/vus"); return r ? await r.json() : []; } catch (e) { return []; }
+}
+
+// Notification push envoyée par le relais : on lit le ou les messages à afficher
 self.addEventListener("push", e => e.waitUntil((async () => {
-  let msg = { title: "Mon Tempo", body: "La couleur Tempo de demain est disponible.", tag: "tempo" };
+  let items = [];
   try {
     const sub = await self.registration.pushManager.getSubscription();
     const base = (await relay()) || DEFAULT_RELAY;
-    const r = await fetch(base + "/latest?ep=" + encodeURIComponent(sub ? sub.endpoint : ""), { cache: "no-store" });
+    const r = await fetch(base + "/latest?v=2&ep=" + encodeURIComponent(sub ? sub.endpoint : ""), { cache: "no-store" });
     const j = await r.json();
-    if (j && j.title) msg = j;
+    if (j && Array.isArray(j.items)) items = j.items.filter(m => m && m.title);
+    else if (j && j.title) items = [j]; // relais pas encore mis à jour
   } catch (err) {}
-  await self.registration.showNotification(msg.title, { ...OPTS, body: msg.body, tag: "tempo", renotify: true, data: { url: "./" } });
+  const deja = await vus();
+  let nouveaux = items.filter(m => !m.id || !deja.includes(m.id));
+  if (!nouveaux.length) nouveaux = items.length ? [items[items.length - 1]] : [{ title: "Mon Tempo", body: "La couleur Tempo de demain est disponible." }];
+  for (const m of nouveaux) {
+    // Le rappel du matin et l'alerte de demain restent deux notifications distinctes
+    const tag = m.tag === "matin" ? "tempo-matin" : m.tag === "test" ? "tempo-test" : "tempo";
+    await self.registration.showNotification(m.title, { ...OPTS, body: m.body, tag, renotify: true, data: { url: "./" } });
+  }
+  await vus([...deja, ...nouveaux.map(m => m.id).filter(Boolean)]);
 })()));
 
 self.addEventListener("message", e => {
