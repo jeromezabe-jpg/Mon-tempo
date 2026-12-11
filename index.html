@@ -307,6 +307,15 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
 .pnote{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:10px 12px;border-radius:12px;background:rgba(255,216,74,.07);border:1px solid rgba(255,216,74,.28);font-size:12px;line-height:1.5;color:#e6e9f5}.pnote b{color:#ffd84a;font-weight:600}
 .ptag[data-f="surveiller"]{color:#ffd84a;border-color:rgba(255,216,74,.55)}
 </style>
+<script>
+/* Version Play Store : Google interdit les dons hors de son système de paiement.
+   On masque donc le soutien Tipeee dans l'appli Play Store (il reste sur le site web). */
+(function(){try{
+  if(document.referrer.indexOf("android-app://fr.montempo.app")===0)localStorage.setItem("tempo_play","1");
+  if(localStorage.getItem("tempo_play")==="1"||location.search.indexOf("apercu-play")>=0)document.documentElement.classList.add("play");
+}catch(e){}})();
+</script>
+<style>.play #heart,.play #supportlnk,.play #sup,.play #supbg{display:none!important}.play #voltbtn{cursor:default}</style>
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -1132,7 +1141,7 @@ updMeteoUI();refreshMeteo();setInterval(refreshMeteo,60*60000);
 $("resetprices").onclick=()=>{try{localStorage.removeItem("tempo_prices")}catch(e){}renderPrices();renderCalc();if(typeof analyse==="function")analyse();renderManRes();scheduleBackup("prices");toast("Tarifs réglementés d'août 2026 rétablis")};
 /* ---------- Soutien (Tipeee) ---------- */
 const TIPEEE="https://fr.tipeee.com/mon-tempo/";
-function openSup(){$("supbg").hidden=false;$("sup").hidden=false;$("vthanks").hidden=true;$("supin").hidden=false;resetVolt();document.body.style.overflow="hidden"}
+function openSup(){if(document.documentElement.classList.contains("play"))return;$("supbg").hidden=false;$("sup").hidden=false;$("vthanks").hidden=true;$("supin").hidden=false;resetVolt();document.body.style.overflow="hidden"}
 function closeSup(){$("supbg").hidden=true;$("sup").hidden=true;document.body.style.overflow=""}
 function resetVolt(){$("vlvl").style.setProperty("--w","18%");$("vlvl").style.background="";$("vpct").textContent="18 %";
   $("vbatlbl").textContent="🔋 Batterie du développeur : ça tire un peu…";$("vmouth").setAttribute("d","M48 54 Q55 50 62 54");
@@ -1354,7 +1363,8 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
    après 8 ouvertures sur au moins 5 jours, jamais plus d'une fois tous les 30 jours, jamais après un refus. */
 (()=>{const PKG="fr.montempo.app",K="tempo_rate";
   let st={};try{st=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){}
-  if(document.referrer.startsWith("android-app://"+PKG))st.play=true;   // ouverte depuis l'appli Play Store
+  if(document.referrer.startsWith("android-app://"+PKG))st.play=true;
+  if(document.documentElement.classList.contains("play")&&!location.search.includes("apercu-play"))st.play=true;   // ouverte depuis l'appli Play Store
   st.opens=(st.opens||0)+1;st.first=st.first||Date.now();
   const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};save();
   const jours=(Date.now()-st.first)/864e5;
