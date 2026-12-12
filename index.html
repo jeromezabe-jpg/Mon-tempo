@@ -315,7 +315,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
   if(localStorage.getItem("tempo_play")==="1"||location.search.indexOf("apercu-play")>=0)document.documentElement.classList.add("play");
 }catch(e){}})();
 </script>
-<style>.play #heart,.play #supportlnk,.play #sup,.play #supbg{display:none!important}.play #voltbtn{cursor:default}</style>
+<style>.play:not(.playpay) #heart,.play:not(.playpay) #supportlnk,.play:not(.playpay) #sup,.play:not(.playpay) #supbg{display:none!important}.play:not(.playpay) #voltbtn{cursor:default}.playpay .tipee-only{display:none!important}.play-only{display:none}.playpay .play-only{display:block}</style>
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -522,7 +522,8 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
       <button class="tier" data-c="3"><span class="tag">LE PLUS CLASSE</span><span class="orb"></span><span class="tx"><span class="t">Un kWh rouge</span><span class="d">Le kWh le plus cher de l'année. Respect éternel garanti.</span></span><span class="p">5 €</span></button>
     </div>
     <div class="equiv">💡 Pour info, 5 € = <b>6,9 kWh</b> un jour rouge en heures pleines… ou <b>37 kWh</b> un jour bleu en heures creuses. Tu fais le calcul 😉</div>
-    <p class="fine">Le paiement se fait sur Tipeee, en toute sécurité. Aucune fonction n'est bloquée : c'est juste pour dire merci.<br><a href="https://fr.tipeee.com/mon-tempo/" target="_blank" rel="noopener">fr.tipeee.com/mon-tempo</a></p>
+    <p class="fine tipee-only">Le paiement se fait sur Tipeee, en toute sécurité. Aucune fonction n'est bloquée : c'est juste pour dire merci.<br><a href="https://fr.tipeee.com/mon-tempo/" target="_blank" rel="noopener">fr.tipeee.com/mon-tempo</a></p>
+    <p class="fine play-only">Paiement unique et sécurisé par Google Play. Aucune fonction n'est bloquée : c'est juste pour dire merci.</p>
   </div>
   <div class="vthanks" id="vthanks" hidden>
     <div class="volt voltxl"><svg viewBox="0 0 100 110" aria-hidden="true"><g class="vbody dance"><polygon points="58,4 20,58 45,58 36,104 82,44 56,44 68,4" fill="url(#voltTri)" stroke="#ffd84a" stroke-width="2.5" stroke-linejoin="round"/>
@@ -1141,7 +1142,7 @@ updMeteoUI();refreshMeteo();setInterval(refreshMeteo,60*60000);
 $("resetprices").onclick=()=>{try{localStorage.removeItem("tempo_prices")}catch(e){}renderPrices();renderCalc();if(typeof analyse==="function")analyse();renderManRes();scheduleBackup("prices");toast("Tarifs réglementés d'août 2026 rétablis")};
 /* ---------- Soutien (Tipeee) ---------- */
 const TIPEEE="https://fr.tipeee.com/mon-tempo/";
-function openSup(){if(document.documentElement.classList.contains("play"))return;$("supbg").hidden=false;$("sup").hidden=false;$("vthanks").hidden=true;$("supin").hidden=false;resetVolt();document.body.style.overflow="hidden"}
+function openSup(){const H=document.documentElement.classList;if(H.contains("play")&&!H.contains("playpay"))return;$("supbg").hidden=false;$("sup").hidden=false;$("vthanks").hidden=true;$("supin").hidden=false;resetVolt();document.body.style.overflow="hidden"}
 function closeSup(){$("supbg").hidden=true;$("sup").hidden=true;document.body.style.overflow=""}
 function resetVolt(){$("vlvl").style.setProperty("--w","18%");$("vlvl").style.background="";$("vpct").textContent="18 %";
   $("vbatlbl").textContent="🔋 Batterie du développeur : ça tire un peu…";$("vmouth").setAttribute("d","M48 54 Q55 50 62 54");
@@ -1162,7 +1163,18 @@ document.querySelectorAll(".sup .tier").forEach(t=>t.addEventListener("click",()
   $("vlvl").style.setProperty("--w",w+"%");$("vlvl").style.background=w===100?"linear-gradient(90deg,#3ef0a0,#7fffd0)":"linear-gradient(90deg,#ffd84a,#3ef0a0)";
   $("vpct").textContent=w+" %";$("vbatlbl").textContent=w===100?"🔋 Batterie du développeur : PLEINE ! ⚡":"🔋 Batterie du développeur : ça va mieux !";
   $("vmouth").setAttribute("d","M47 52 Q55 60 63 52");
-  $("vbubble").innerHTML={1:"Oh, un kWh bleu ! 💙<br>Ça fait toujours plaisir.",2:"Un café en HC ? ☕<br>Le dev va coder toute la nuit !",3:"UN KWH ROUGE ?! 😱<br>Tu es une légende."}[c]+"<small>Ouverture de Tipeee…</small>";
+  const viaPlay=document.documentElement.classList.contains("playpay");
+  $("vbubble").innerHTML={1:"Oh, un kWh bleu ! 💙<br>Ça fait toujours plaisir.",2:"Un café en HC ? ☕<br>Le dev va coder toute la nuit !",3:"UN KWH ROUGE ?! 😱<br>Tu es une légende."}[c]+(viaPlay?"<small>Ouverture de Google Play…</small>":"<small>Ouverture de Tipeee…</small>");
+  if(viaPlay){
+    // Version Play Store : paiement Google Play (obligatoire pour les dons dans une appli du Play Store)
+    setTimeout(async()=>{
+      const r=await playBuy(PLAY_SKU[c]);
+      if(r==="ok"){$("vthx").textContent="Ton soutien est bien passé via Google Play. Merci du fond du cœur, Volt danse déjà !";
+        $("supin").hidden=true;$("vthanks").hidden=false;$("sup").scrollTop=0;supConfetti()}
+      else{resetVolt();toast(r==="annule"?"Paiement annulé, aucun souci 🙂":"Le paiement n'a pas pu aboutir, réessaie plus tard")}
+    },600);
+    return;
+  }
   // Ouvre la page Tipeee (dans un nouvel onglet) puis affiche le remerciement
   setTimeout(()=>{
     // Lien dans un nouvel onglet, sans quitter l'appli
@@ -1172,6 +1184,38 @@ document.querySelectorAll(".sup .tier").forEach(t=>t.addEventListener("click",()
   },900);
 }));
 $("heart").onclick=openSup;
+/* ---------- Dons via Google Play (uniquement dans l'appli Play Store) ----------
+   Produits à créer dans la Play Console (Monétiser → Produits intégrés), type « consommable » :
+   soutien_bleu (1 €), soutien_blanc (3 €), soutien_rouge (5 €). */
+const PLAY_SKU={1:"soutien_bleu",2:"soutien_blanc",3:"soutien_rouge"};
+let PLAY=null;
+async function playBuy(sku){
+  try{
+    const req=new PaymentRequest([{supportedMethods:"https://play.google.com/billing",data:{sku}}],{total:{label:"Total",amount:{currency:"EUR",value:"0"}}});
+    const res=await req.show();
+    const tok=res.details&&res.details.purchaseToken;
+    // Don « consommable » : on le consomme pour pouvoir redonner plus tard
+    try{if(tok)await PLAY.consume(tok)}catch(e){}
+    await res.complete("success");
+    return "ok";
+  }catch(e){return e&&e.name==="AbortError"?"annule":"erreur"}
+}
+(async()=>{
+  const H=document.documentElement.classList;
+  if(!H.contains("play")||!("getDigitalGoodsService" in window))return;
+  try{
+    PLAY=await window.getDigitalGoodsService("https://play.google.com/billing");
+    if(!PLAY)return;
+    const det=await PLAY.getDetails(Object.values(PLAY_SKU));
+    if(!det||!det.length)return;          // produits pas encore créés : le soutien reste masqué
+    det.forEach(d=>{
+      const c=+Object.keys(PLAY_SKU).find(k=>PLAY_SKU[k]===d.itemId);
+      const el=document.querySelector(`.sup .tier[data-c="${c}"] .p`);
+      if(el&&d.price)el.textContent=new Intl.NumberFormat("fr-FR",{style:"currency",currency:d.price.currency}).format(+d.price.value);
+    });
+    H.add("playpay");
+  }catch(e){}
+})();
 $("voltbtn").onclick=openSup;$("voltbtn").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openSup()}};
 $("supx").onclick=closeSup;$("supbg").onclick=closeSup;$("vback").onclick=closeSup;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sup").hidden)closeSup()});
