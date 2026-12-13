@@ -451,8 +451,6 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
       <summary>Mes tarifs</summary>
       <p class="tip" style="margin-top:10px">Heures creuses Tempo : <b>22 h → 6 h</b>, tous les jours, partout en France.</p>
       <div class="prices" id="prices"></div>
-      <div class="row" style="margin-top:12px"><label for="relay">Adresse du relais</label>
-        <input id="relay" type="url" inputmode="url" placeholder="Vide = relais désactivé" style="flex:1 1 220px"></div>
       <p class="tip" id="pricesinfo"></p><button class="btn" id="resetprices" style="margin-top:6px">↺ Revenir aux tarifs réglementés</button>
       <details class="adv" style="margin-top:12px">
         <summary>Options avancées</summary>
@@ -686,7 +684,9 @@ async function getDay(which,fallbackDate){
 /* Source prioritaire : API Selectra, via le relais Cloudflare */
 const DEFAULT_RELAY="https://mon-tempo.jerome-zabe.workers.dev";
 // Relais par défaut ; un champ vidé volontairement désactive le relais
-function relayURL(){const v=store.get("relay",null);return (v===null?DEFAULT_RELAY:v).trim()}
+// Adresse du relais fixée dans l'appli (l'ancien réglage manuel est effacé)
+try{localStorage.removeItem("tempo_relay")}catch(e){}
+function relayURL(){return DEFAULT_RELAY}
 async function fromRelay(){
   const u=relayURL();if(!u)return null;
   try{const j=await getJSON(u);if(j&&j.status==="ok"&&validDay(j.today)&&validDay(j.tomorrow))return j}catch(e){}
@@ -1113,8 +1113,6 @@ $("csv").onchange=e=>{
 $("base").value=baseDef();["hpshare","base"].forEach(id=>{$(id).value=store.get(id,$(id).value)});
 (()=>{const s=store.get("conso",null);if(s&&s.text){lastRows={...parseCSV(s.text),raw:s.text};setTimeout(analyse,500)}})();
 
-$("relay").value=relayURL();
-$("relay").addEventListener("change",()=>{store.set("relay",$("relay").value.trim());try{swReg&&swReg.active&&swReg.active.postMessage({type:"relay",url:relayURL()})}catch(e){}store.set("notified","");load();toast($("relay").value.trim()?"Relais enregistré":"Relais retiré")});
 
 /* ---------- Prévisions (J+2 à J+15) ---------- */
 let prevData=store.get("prev",null);
