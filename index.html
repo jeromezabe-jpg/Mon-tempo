@@ -304,7 +304,11 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
 .ptag[data-f="fiable"]{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 55%,transparent)}
 .ptag[data-f="certain"]{color:#06120c;background:var(--ok);border-color:var(--ok)}
 .plegend{margin:-4px 0 12px;font-size:11.5px;color:var(--muted);line-height:2.1}
-.pnote{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:10px 12px;border-radius:12px;background:rgba(255,216,74,.07);border:1px solid rgba(255,216,74,.28);font-size:12px;line-height:1.5;color:#e6e9f5}.pnote b{color:#ffd84a;font-weight:600}
+.pnote{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:10px 12px;border-radius:12px;background:rgba(255,216,74,.07);border:1px solid rgba(255,216,74,.28);font-size:12px;line-height:1.5;color:#e6e9f5}.tarifcard{border-color:rgba(255,216,74,.45)!important;background:linear-gradient(160deg,rgba(255,216,74,.10),rgba(255,255,255,.03))!important;position:relative}
+.tarifcard[hidden]{display:none}.tarifcard h2{color:#ffd84a}.tarifcard .x{position:absolute;top:10px;right:10px;background:none;border:0;color:var(--muted);font-size:18px;padding:6px;cursor:pointer}
+.tgrid{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 10px;align-items:center;margin:10px 0 8px;font-size:13px}
+.tgrid b{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.06em}.tgrid .v{font-family:var(--mono);font-size:13px}.tgrid .v small{display:block;font-family:inherit;font-size:10.5px;color:var(--muted)}.tgrid .v small.up{color:#ff8a94}.tgrid .v small.dn{color:#3ef0a0}
+.tgrid .c{display:flex;align-items:center;gap:6px}.tgrid .c i{width:10px;height:10px;border-radius:50%;display:inline-block}.pnote b{color:#ffd84a;font-weight:600}
 .ptag[data-f="surveiller"]{color:#ffd84a;border-color:rgba(255,216,74,.55)}
 </style>
 <script>
@@ -384,6 +388,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
     <div class="status"><span class="dot" id="hdot"></span><div><span id="hnow">—</span><small id="hnext"></small></div></div>
     <p class="tip" id="tip"></p>
   </section>
+  <section class="card tarifcard" id="tarifcard" hidden></section>
   
   <section class="card" id="prevcard">
     <h2>Prévisions sur 7 jours</h2>
@@ -448,7 +453,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
       <div class="prices" id="prices"></div>
       <div class="row" style="margin-top:12px"><label for="relay">Adresse du relais</label>
         <input id="relay" type="url" inputmode="url" placeholder="Vide = relais désactivé" style="flex:1 1 220px"></div>
-      <p class="tip">Tarifs pré-remplis : tarif réglementé Tempo en vigueur depuis le 1er août 2026 (€/kWh TTC). Si ton fournisseur applique d'autres prix, remplace-les par ceux de ta facture. Tout reste enregistré sur ton téléphone.</p><button class="btn" id="resetprices" style="margin-top:6px">↺ Revenir aux tarifs réglementés</button>
+      <p class="tip" id="pricesinfo"></p><button class="btn" id="resetprices" style="margin-top:6px">↺ Revenir aux tarifs réglementés</button>
       <details class="adv" style="margin-top:12px">
         <summary>Options avancées</summary>
         <div class="row" style="margin-top:10px"><label for="hcs">HC de</label><input id="hcs" type="time" value="22:00"><label for="hce">à</label><input id="hce" type="time" value="06:00"></div>
@@ -788,9 +793,74 @@ function renderCal(){
   $("cal").innerHTML=h;
 }
 
-function prices(){return store.get("prices",DEF_PRICES)}
+/* ---------- Tarifs réglementés : grille datée fournie par le relais ---------- */
+// Secours intégré à l'appli ; la grille à jour (avec les hausses à venir et leur date) vient du relais.
+const DEF_GRILLE=[{from:"2026-08-01",p:DEF_PRICES,base:0.2001}];
+function grilleOk(g){
+  if(!Array.isArray(g)||!g.length||g.length>20)return null;
+  const out=[];
+  for(const x of g){
+    if(!x||!/^\d{4}-\d{2}-\d{2}$/.test(x.from)||!x.p)return null;
+    const p={};
+    for(const c of [1,2,3]){const a=x.p[c];if(!Array.isArray(a)||a.length!==2)return null;
+      const hc=+a[0],hp=+a[1];if(!(hc>0&&hc<5&&hp>0&&hp<5))return null;p[c]=[hc,hp]}
+    const base=+x.base;out.push({from:x.from,p,base:base>0&&base<5?base:null});
+  }
+  return out.sort((a,b)=>a.from<b.from?-1:1);
+}
+function grilles(){return grilleOk(store.get("grilles",null))||DEF_GRILLE}
+function grilleAt(d){d=d||iso(new Date());const g=grilles();let r=g[0];g.forEach(x=>{if(x.from<=d)r=x});return r}
+function prochaineGrille(){const t=iso(new Date());return grilles().find(x=>x.from>t)||null}
+function perso(){const v=store.get("prices",null);return v&&v[1]&&v[2]&&v[3]?v:null}
+// Prix d'une journée : ceux de l'utilisateur s'il les a saisis, sinon le tarif réglementé en vigueur ce jour-là
+function prices(d){return perso()||grilleAt(d).p}
+function baseDef(){return grilleAt().base||0.2001}
+async function majTarifs(){
+  const r=relayURL();if(!r)return;
+  try{
+    const res=await fetch(r.replace(/\/$/,"")+"/tarifs",{cache:"no-cache"});
+    if(!res.ok)return;
+    const g=grilleOk((await res.json()).grilles);
+    if(!g)return;
+    const avant=JSON.stringify(store.get("grilles",null));
+    if(avant===JSON.stringify(g))return;
+    try{localStorage.setItem("tempo_grilles",JSON.stringify(g))}catch(e){}
+    renderPrices();if(!store.get("base",null))$("base").value=baseDef();
+    if(typeof analyse==="function")analyse();renderManRes();
+  }catch(e){}
+}
+// Encadré « Nouveaux prix » sur l'Accueil : du jour de l'annonce jusqu'à 7 jours après l'entrée en vigueur
+function renderTarifCard(){
+  const el=$("tarifcard");if(!el)return;
+  const t=iso(new Date()),g=grilles(),dans=n=>iso(new Date(Date.now()+n*864e5));
+  let x=g.find(v=>v.from>t&&v.from<=dans(60)),avant=true;
+  if(!x){x=g.filter(v=>v.from<=t&&v.from>=dans(-7)).pop();avant=false}
+  const prev=x&&g.filter(v=>v.from<x.from).pop();
+  if(!x||!prev||store.get("tarif_ferme","")===x.from){el.hidden=true;return}
+  const f4=n=>n.toFixed(4).replace(".",","),pct=(a,b)=>{const v=Math.round((b/a-1)*1000)/10;return (v>0?"+":"")+String(v).replace(".",",")+" %"};
+  const nj=Math.round((new Date(x.from+"T00:00:00")-new Date(t+"T00:00:00"))/864e5);
+  const mine=perso(),vu=store.get("grille_vue","")>=x.from;
+  const col={1:"var(--bleu)",2:"var(--blanc)",3:"var(--rouge)"};
+  const cell=(c,h)=>{const a=prev.p[c][h],b=x.p[c][h];return `<span class="v">${f4(b)}<small class="${b>a?"up":b<a?"dn":""}">${f4(a)} · ${pct(a,b)}</small></span>`};
+  el.innerHTML=`<button class="x" id="tarifx" aria-label="Fermer">✕</button><h2>💶 Nouveaux prix Tempo</h2>
+    <p class="tip" style="margin:0">${avant?`Les tarifs réglementés changent le <b>${jolieDate(x.from)}</b>${nj===1?" (demain)":` (dans ${nj} jours)`}.`:`Les tarifs réglementés ont changé le <b>${jolieDate(x.from)}</b>.`}</p>
+    <div class="tgrid"><span></span><b>🌙 HC</b><b>☀️ HP</b>${[1,2,3].map(c=>`<span class="c"><i style="background:${col[c]}"></i>${C[c].n}</span>${cell(c,0)}${cell(c,1)}`).join("")}</div>
+    <p class="tip" style="margin:0">€/kWh TTC · en petit : ${avant?"prix actuel":"ancien prix"} et évolution.</p>
+    ${mine&&!vu?`<p class="tip" style="margin:10px 0 0">Tu utilises <b>tes propres tarifs</b> : ils ne changeront pas tout seuls.</p><div class="row" style="margin-top:8px"><button class="btn" id="propok">Passer aux tarifs réglementés</button><button class="btn" id="propno">Garder les miens</button></div>`
+      :`<p class="tip" style="margin:10px 0 0">✅ ${mine?"Tu as choisi de garder tes propres tarifs.":avant?"Mon Tempo appliquera les nouveaux prix tout seul, dans l'appli et le widget.":"Déjà appliqués dans l'appli et le widget."}</p>`}`;
+  el.hidden=false;
+  $("tarifx").onclick=()=>{store.set("tarif_ferme",x.from);el.hidden=true};
+  if($("propok")){$("propok").onclick=()=>{store.set("grille_vue",x.from);$("resetprices").click();renderTarifCard()};
+    $("propno").onclick=()=>{store.set("grille_vue",x.from);renderTarifCard()}}
+}
+const jolieDate=d=>fmt(d,{day:"numeric",month:"long",year:"numeric"}).replace(/^1 /,"1er ");
 function renderPrices(){
-  const p=prices();
+  const p=prices(), g=grilleAt(), nx=prochaineGrille(), mine=perso();
+  let info=mine?`Tes propres tarifs sont utilisés (€/kWh TTC). Le tarif réglementé en vigueur date du ${jolieDate(g.from)}.`
+    :`Tarif réglementé Tempo en vigueur depuis le ${jolieDate(g.from)} (€/kWh TTC), mis à jour automatiquement. Si ton fournisseur applique d'autres prix, remplace-les par ceux de ta facture.`;
+  if(nx)info+=` <b>Nouveaux tarifs réglementés le ${jolieDate(nx.from)}</b>${mine?"":" : l'appli basculera toute seule ce jour-là"}.`;
+  $("pricesinfo").innerHTML=info+" Tout reste enregistré sur ton téléphone.";
+  renderTarifCard();
   $("prices").innerHTML="<span></span><b>HC</b><b>HP</b>"+[1,2,3].map(c=>`<span>${C[c].n}</span><input type="number" step="0.0001" id="p${c}0" value="${p[c][0]}" aria-label="${C[c].n} heures creuses"><input type="number" step="0.0001" id="p${c}1" value="${p[c][1]}" aria-label="${C[c].n} heures pleines">`).join("");
   $("prices").querySelectorAll("input").forEach(i=>i.addEventListener("input",()=>{
     const np={};[1,2,3].forEach(c=>np[c]=[+$("p"+c+"0").value||0,+$("p"+c+"1").value||0]);store.set("prices",np);renderCalc();analyse();renderManRes();}));
@@ -1008,7 +1078,7 @@ async function analyse(){
     const c=days[it.td]||0, pc=c||1;
     let hc,hp;
     if(intraday){if(inHC(it.mid)){hc=it.e;hp=0}else{hc=0;hp=it.e}}else{hp=it.e*hpShare;hc=it.e-hp}
-    const cost=hc*p[pc][0]+hp*p[pc][1];
+    const pj=prices(it.td), cost=hc*pj[pc][0]+hp*pj[pc][1];
     agg[c][0]+=hc;agg[c][1]+=hp;agg[c][2]+=cost;total+=cost;tot+=it.e;
   });
   const baseCost=tot*base, diff=baseCost-total;
@@ -1040,7 +1110,7 @@ $("csv").onchange=e=>{
   r.readAsText(file,"utf-8");
 };
 ["unit","hpshare","base"].forEach(id=>$(id).addEventListener("change",()=>{if(id!=="unit")store.set(id,$(id).value);analyse()}));
-["hpshare","base"].forEach(id=>{$(id).value=store.get(id,$(id).value)});
+$("base").value=baseDef();["hpshare","base"].forEach(id=>{$(id).value=store.get(id,$(id).value)});
 (()=>{const s=store.get("conso",null);if(s&&s.text){lastRows={...parseCSV(s.text),raw:s.text};setTimeout(analyse,500)}})();
 
 $("relay").value=relayURL();
@@ -1145,7 +1215,7 @@ $("villeok").onclick=chercherVille;
 $("ville").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();chercherVille()}});
 updMeteoUI();refreshMeteo();setInterval(refreshMeteo,60*60000);
 
-$("resetprices").onclick=()=>{try{localStorage.removeItem("tempo_prices")}catch(e){}renderPrices();renderCalc();if(typeof analyse==="function")analyse();renderManRes();scheduleBackup("prices");toast("Tarifs réglementés d'août 2026 rétablis")};
+$("resetprices").onclick=()=>{try{localStorage.removeItem("tempo_prices")}catch(e){}renderPrices();renderCalc();if(typeof analyse==="function")analyse();renderManRes();scheduleBackup("prices");toast("Tarifs réglementés en vigueur rétablis")};
 /* ---------- Soutien (Tipeee) ---------- */
 const TIPEEE="https://fr.tipeee.com/mon-tempo/";
 function openSup(){const H=document.documentElement.classList;if(H.contains("play")&&!H.contains("playpay"))return;$("supbg").hidden=false;$("sup").hidden=false;$("vthanks").hidden=true;$("supin").hidden=false;resetVolt();document.body.style.overflow="hidden"}
@@ -1384,7 +1454,7 @@ initSW().then(async()=>{
   updNotifUI();
 });
 updNotifUI();
-renderPrices(); render(); load();
+renderPrices(); render(); load(); majTarifs(); setInterval(majTarifs,6*3600e3);
 setInterval(tick,30000); tick();
 setInterval(load,30*60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
