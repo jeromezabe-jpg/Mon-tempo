@@ -29,7 +29,7 @@ a{color:#8ab8ff}
 <body>
 <main>
   <h1>Politique de confidentialité</h1>
-  <p class="date">Application « Mon Tempo » · Dernière mise à jour : 13 décembre 2026</p>
+  <p class="date">Application « Mon Tempo » · Dernière mise à jour : 17 décembre 2026</p>
 
   <div class="box">
     <b>En bref :</b> Mon Tempo ne demande ni compte, ni nom, ni adresse e-mail. Il n'y a ni publicité, ni mesure d'audience, ni revente de données. Vos relevés et réglages restent sur votre téléphone ; seule une copie de sauvegarde, liée à un code anonyme, est conservée sur le serveur de l'application.
@@ -49,7 +49,7 @@ a{color:#8ab8ff}
   <h2>2. Données envoyées au serveur de l'application</h2>
   <p>Le serveur de l'application (hébergé chez Cloudflare) reçoit uniquement :</p>
   <ul>
-    <li><b>Pour les alertes</b>, si vous les activez : l'adresse technique d'envoi de notifications fournie par votre téléphone (via le service de notifications de Google ou d'Apple) et votre filtre de couleurs. Elle est supprimée quand vous coupez les alertes, ou automatiquement quand elle n'est plus valide.</li>
+    <li><b>Pour les alertes</b>, si vous les activez : l'identifiant technique de notifications fourni par votre téléphone (dans l'appli Android : un jeton Firebase Cloud Messaging de Google ; sur le site : l'adresse d'envoi du navigateur, via Google, Mozilla ou Apple), votre filtre de couleurs et votre choix pour le rappel du matin. Cet identifiant ne contient ni votre nom, ni votre numéro, ni votre adresse e-mail. Elle est supprimée quand vous coupez les alertes, ou automatiquement quand elle n'est plus valide.</li>
     <li><b>Pour la sauvegarde</b> : vos index, tarifs, heures creuses, préférences et votre ville (ou votre position arrondie à environ 1 km), associés à un code de récupération généré au hasard sur votre téléphone. Aucune donnée ne permet de relier ce code à votre identité. Seule une personne connaissant le code peut restaurer la sauvegarde.</li>
   </ul>
   <p>Le serveur publie aussi une <b>page d'état du service</b> avec des statistiques globales et anonymes : nombre de téléphones abonnés aux alertes, répartition des filtres de couleurs (affichée seulement à partir de 10 abonnés), heures d'envoi des alertes et disponibilité des sources. Aucune donnée ne permet d'identifier un utilisateur ni de connaître ses réglages.</p>
@@ -58,7 +58,8 @@ a{color:#8ab8ff}
   <div class="wrap"><table>
     <tr><th>Service</th><th>Usage</th><th>Ce qu'il reçoit</th></tr>
     <tr><td>Open-Meteo</td><td>Météo du fond animé et recherche de la ville</td><td>Le nom de la ville ou des coordonnées arrondies à environ 1 km</td></tr>
-    <tr><td>Google / Apple (notifications)</td><td>Acheminer les alertes</td><td>Une notification sans contenu personnel</td></tr>
+    <tr><td>Google Firebase Cloud Messaging (appli Android)</td><td>Acheminer les alertes de l'appli</td><td>L'identifiant de notifications du téléphone et le texte de l'alerte (couleur Tempo, identique pour tous), sans donnée personnelle</td></tr>
+    <tr><td>Google / Mozilla / Apple (site web)</td><td>Acheminer les alertes du site</td><td>Une notification sans contenu personnel</td></tr>
     <tr><td>Cloudflare</td><td>Serveur de l'application</td><td>Les données décrites au point 2</td></tr>
     <tr><td>GitHub Pages</td><td>Hébergement de l'application</td><td>Des journaux techniques standard (adresse IP)</td></tr>
     <tr><td>Selectra (API Tempo)</td><td>Couleur du jour et du lendemain</td><td>Rien : c'est le serveur de l'application qui l'interroge</td></tr>
