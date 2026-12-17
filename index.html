@@ -316,6 +316,8 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
    On masque donc le soutien Tipeee dans l'appli Play Store (il reste sur le site web). */
 /* Appli Android native (Capacitor) : notifications natives, widget, pas de service worker */
 window.NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+// Page de récupération ouverte par l'appli native : pas de bandeau « Installer Mon Tempo » de Chrome
+if(/[?&]export=app\b/.test(location.search))addEventListener("beforeinstallprompt",e=>e.preventDefault());
 (function(){try{
   if(window.NATIVE){localStorage.setItem("tempo_play","1");document.documentElement.classList.add("native")}
   if(document.referrer.indexOf("android-app://fr.montempo.app")===0)localStorage.setItem("tempo_play","1");
@@ -1397,7 +1399,7 @@ async function restaurer(brut){
     Object.entries(j.data).forEach(([k,v])=>{if(!BK_KEYS.has(k))return;const c=bkClean(k,v);if(c!==undefined)store.set(k,c)});
     store.set("bkcode",code);store.set("bkat",j.at||Date.now());
     try{localStorage.setItem("tempo_onb","1")}catch(e){}
-    toast("Données restaurées ✅");setTimeout(()=>location.reload(),900);
+    toast("Données restaurées ✅");setTimeout(()=>location.reload(),2500);
     return true;
   }catch(e){toast(String(e&&e.message)==="429"?"Trop d'essais : patiente une minute avant de réessayer":"Aucune sauvegarde trouvée pour ce code");return false}
 }
