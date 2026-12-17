@@ -314,12 +314,15 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
 <script>
 /* Version Play Store : Google interdit les dons hors de son système de paiement.
    On masque donc le soutien Tipeee dans l'appli Play Store (il reste sur le site web). */
+/* Appli Android native (Capacitor) : notifications natives, widget, pas de service worker */
+window.NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 (function(){try{
+  if(window.NATIVE){localStorage.setItem("tempo_play","1");document.documentElement.classList.add("native")}
   if(document.referrer.indexOf("android-app://fr.montempo.app")===0)localStorage.setItem("tempo_play","1");
   if(localStorage.getItem("tempo_play")==="1"||location.search.indexOf("apercu-play")>=0)document.documentElement.classList.add("play");
 }catch(e){}})();
 </script>
-<style>.play:not(.playpay) #heart,.play:not(.playpay) #supportlnk,.play:not(.playpay) #sup,.play:not(.playpay) #supbg{display:none!important}.play:not(.playpay) #voltbtn{cursor:default}.playpay .tipee-only{display:none!important}.play-only{display:none}.twa-only{display:none}.play .twa-only{display:block}.wgrow{display:flex;gap:16px;align-items:center}.wgimg{width:120px;height:120px;border-radius:18px;box-shadow:0 8px 24px #0008;flex:none}.playpay .play-only{display:block}</style>
+<style>.play:not(.playpay) #heart,.play:not(.playpay) #supportlnk,.play:not(.playpay) #sup,.play:not(.playpay) #supbg{display:none!important}.play:not(.playpay) #voltbtn{cursor:default}.playpay .tipee-only{display:none!important}.play-only{display:none}.twa-only{display:none}.play .twa-only{display:block}.wgrow{display:flex;gap:16px;align-items:center}.wgimg{width:120px;height:120px;border-radius:18px;box-shadow:0 8px 24px #0008;flex:none}.playpay .play-only{display:block}.native-only{display:none}.native .native-only{display:block}.exportbox{position:fixed;inset:0;z-index:80;background:rgba(6,8,15,.96);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}.exportin{max-width:360px}.onb-recup{margin:14px auto 0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:inherit;border-radius:999px;padding:9px 16px;font:inherit;font-size:13px;cursor:pointer}</style>
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -332,6 +335,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
       <p class="onb-p">Avec l'option Tempo d'EDF, le prix du kWh change chaque jour selon une couleur :</p>
       <ul class="onb-l"><li><i class="b"></i><b>300 jours bleus</b> · les moins chers</li><li><i class="w"></i><b>43 jours blancs</b> · un peu plus chers</li><li><i class="r"></i><b>22 jours rouges</b> · très chers de 6 h à 22 h</li></ul>
       <p class="onb-p small">L'appli te donne la couleur du jour, celle de demain et une tendance sur 7 jours.</p>
+      <button class="onb-recup native-only" type="button" onclick="recupAncienne()">🔄 Déjà utilisateur ? Récupérer mes réglages</button>
     </section>
     <section class="onb-s">
       <div class="onb-art"><div class="onb-notif"><b>Tempo : demain jour ROUGE 🔴</b><small>Vendredi 11 décembre. Évite les gros appareils en heures pleines.</small></div></div>
@@ -464,6 +468,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
       <div class="row" style="margin-top:8px"><code id="bkcode" class="bkcode">—</code><button class="btn" id="bkcopy">Copier</button></div>
       <p class="tip" id="bkinfo" style="margin-top:4px"></p>
       <div class="row" style="margin-top:8px"><label for="bkrestore">Restaurer avec un code</label><input id="bkrestore" type="text" autocapitalize="characters" placeholder="TEMPO-XXXX-XXXX" style="flex:1 1 150px;font-family:var(--mono)"><button class="btn" id="bkok">Restaurer</button></div>
+      <div class="native-only" style="margin-top:8px"><button class="btn" type="button" onclick="recupAncienne()">🔄 Récupérer les réglages de l'ancienne version</button></div>
     </div>
   </section>
   </div>
@@ -892,6 +897,7 @@ $("next").onclick=()=>{viewMonth.setMonth(viewMonth.getMonth()+1);renderCal()};
 /* ---------- Alertes ---------- */
 let swReg=null;
 async function initSW(){
+  if(window.NATIVE)return;
   if(!("serviceWorker" in navigator)||!/^https?:$/.test(location.protocol))return;
   try{swReg=await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready;}catch(e){swReg=null}
 }
@@ -913,6 +919,7 @@ function updNotifUI(){
   i.hidden=false;
   i.textContent=pushOn()
     ?"Alertes actives, même appli fermée : tu es prévenu dès la pré-annonce du matin (vers 6 h 30), puis en cas de changement avant 10 h 30."+(matinOn()?" Et un rappel à 6 h le matin des jours rouges.":"")
+    :window.NATIVE?"Les alertes appli fermée n'ont pas pu être activées. Vérifie ta connexion Internet, puis coupe et réactive les alertes."
     :swReg?"Alertes actives quand l'appli est ouverte ou en arrière-plan. Les alertes appli fermée n'ont pas pu être activées sur ce téléphone."
           :"Alertes actives tant que l'appli reste ouverte. Pour les recevoir appli fermée, ouvre l'appli depuis son adresse en ligne.";
 }
@@ -928,7 +935,37 @@ async function showNotif(title,body){
 /* Abonnement aux notifications push du relais */
 function keyBytes(b64){const s=atob(b64.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((b64.length+3)%4));return Uint8Array.from(s,c=>c.charCodeAt(0))}
 function relayBase(){return relayURL().replace(/\/+$/,"")}
+/* Notifications natives (appli Android) : Firebase Cloud Messaging via Capacitor */
+const PN=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.PushNotifications;
+let fcmToken=null,fcmP=null;
+function natifJeton(){
+  if(fcmToken)return Promise.resolve(fcmToken);
+  if(fcmP)return fcmP;
+  fcmP=new Promise((res,rej)=>{
+    let fini=false;const stop=(f,x)=>{if(fini)return;fini=true;clearTimeout(t);f(x)};
+    const t=setTimeout(()=>stop(rej,new Error("delai")),20000);
+    PN().addListener("registration",x=>{fcmToken=x.value;stop(res,x.value)});
+    PN().addListener("registrationError",e=>stop(rej,new Error((e&&e.error)||"fcm")));
+    PN().register().catch(e=>stop(rej,e));
+  }).catch(e=>{fcmP=null;throw e});
+  return fcmP;
+}
+async function natifPermission(demander){
+  let p=await PN().checkPermissions();
+  if(p.receive!=="granted"&&demander)p=await PN().requestPermissions();
+  return p.receive==="granted"?"granted":"denied";
+}
 async function subscribePush(){
+  if(window.NATIVE){
+    try{
+      if(!PN()||await natifPermission(false)!=="granted")throw new Error("perm");
+      const tok=await natifJeton();
+      const r=await fetch(relayBase()+"/subscribe",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({fcm:tok,min:notifMin(),matin:matinOn()})});
+      if(r.status===429)return pushOn();
+      if(!r.ok)throw new Error(r.status);
+      store.set("push",true);return true;
+    }catch(e){store.set("push",false);return false}
+  }
   if(!swReg||!("PushManager" in window)||!relayURL()||Notification.permission!=="granted")return false;
   try{
     let sub=await swReg.pushManager.getSubscription();
@@ -943,6 +980,10 @@ async function subscribePush(){
   }catch(e){store.set("push",false);return false}
 }
 async function unsubscribePush(){
+  if(window.NATIVE){
+    try{const tok=fcmToken||await natifJeton();fetch(relayBase()+"/unsubscribe",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({fcm:tok})}).catch(()=>{})}catch(e){}
+    store.set("push",false);return;
+  }
   try{
     const sub=swReg&&await swReg.pushManager.getSubscription();
     if(sub){
@@ -974,7 +1015,8 @@ $("notif").onclick=async()=>{
   if(notifOn()){store.set("notif",false);await unsubscribePush();updNotifUI();toast("Alertes coupées");return}
   let perm="denied";
   const btn=$("notif");btn.disabled=true;btn.textContent="⏳ Autorisation en cours…";
-  if("Notification" in window){
+  if(window.NATIVE){try{perm=await natifPermission(true)}catch(e){}}
+  else if("Notification" in window){
     // Certains téléphones ne montrent jamais la demande (notifications coupées dans Android) : on n'attend pas indéfiniment
     try{perm=await Promise.race([Notification.requestPermission(),new Promise(r=>setTimeout(()=>r("bloque"),10000))])}catch(e){}
   }
@@ -992,6 +1034,7 @@ function aideNotif(perm){
   const h=$("notifhelp"),play=document.documentElement.classList.contains("play"),ios=/iphone|ipad/i.test(navigator.userAgent);
   const etapes=ios?(navigator.standalone?"<li>Réglages de l'iPhone → <b>Notifications</b> → <b>Mon Tempo</b> → <b>Autoriser les notifications</b>.</li>"
       :"<li>Les alertes nécessitent d'installer l'appli : dans Safari, bouton <b>Partager</b> → <b>Sur l'écran d'accueil</b>.</li><li>Ouvre Mon Tempo depuis son icône, puis appuie de nouveau sur « Activer les alertes ».</li>")
+    :window.NATIVE?"<li>Paramètres du téléphone → <b>Applications</b> → <b>Mon Tempo</b> → <b>Notifications</b> → <b>Autoriser</b>.</li><li>Reviens dans Mon Tempo et appuie de nouveau sur « Activer les alertes ».</li>"
     :play?"<li>Paramètres du téléphone → <b>Applications</b> → <b>Mon Tempo</b> → <b>Notifications</b> → <b>Autoriser</b>.</li><li>Vérifie que <b>Chrome</b> est ton navigateur par défaut et qu'il est à jour.</li><li>Ferme Mon Tempo, rouvre-la et appuie de nouveau sur « Activer les alertes ».</li>"
     :"<li>Dans le navigateur : <b>⋮</b> → <b>Paramètres</b> → <b>Paramètres des sites</b> → <b>Notifications</b> → autorise ce site.</li><li>Recharge la page et appuie de nouveau sur « Activer les alertes ».</li>";
   h.innerHTML=`<b>${perm==="bloque"?"Le téléphone n'a pas affiché la demande d'autorisation.":"Les notifications sont bloquées sur ce téléphone."}</b><ol style="margin:6px 0 0;padding-left:20px">${etapes}</ol>`;
@@ -1013,9 +1056,10 @@ $("matin").onchange=async()=>{
 $("notiftest").onclick=async()=>{
   $("notiftest").disabled=true;
   try{
-    const sub=await swReg.pushManager.getSubscription();
-    if(!sub)throw new Error("no sub");
-    const r=await fetch(relayBase()+"/test",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({endpoint:sub.endpoint})});
+    let corps;
+    if(window.NATIVE)corps={fcm:await natifJeton()};
+    else{const sub=await swReg.pushManager.getSubscription();if(!sub)throw new Error("no sub");corps={endpoint:sub.endpoint}}
+    const r=await fetch(relayBase()+"/test",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(corps)});
     if(r.status===429){toast("Trop de tests d'affilée : réessaie dans une minute");$("notiftest").disabled=false;return}
     const j=await r.json();
     if(j.status==="ok")toast("Test envoyé : la notification arrive dans quelques secondes");
@@ -1343,19 +1387,40 @@ function updBackupUI(){
   $("bkinfo").textContent=at?"Dernière sauvegarde : "+new Date(at).toLocaleString("fr-FR",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):"Première sauvegarde dans quelques secondes.";
 }
 $("bkcopy").onclick=async()=>{const t=$("bkcode").textContent;try{await navigator.clipboard.writeText(t);toast("Code copié : garde-le précieusement")}catch(e){toast(t)}};
-$("bkok").onclick=async()=>{
-  const code=$("bkrestore").value.toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/^TEMPO/,"");
-  if(code.length!==8){toast("Le code doit ressembler à TEMPO-XXXX-XXXX");return}
-  $("bkok").disabled=true;
+async function restaurer(brut){
+  const code=String(brut||"").toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/^TEMPO/,"");
+  if(code.length!==8){toast("Le code doit ressembler à TEMPO-XXXX-XXXX");return false}
   try{
     const j=await getJSON(relayBase()+"/backup?code="+code);
     if(j.status!=="ok"||!j.data)throw new Error();
     bkReady=false;
     Object.entries(j.data).forEach(([k,v])=>{if(!BK_KEYS.has(k))return;const c=bkClean(k,v);if(c!==undefined)store.set(k,c)});
     store.set("bkcode",code);store.set("bkat",j.at||Date.now());
+    try{localStorage.setItem("tempo_onb","1")}catch(e){}
     toast("Données restaurées ✅");setTimeout(()=>location.reload(),900);
-  }catch(e){toast(String(e&&e.message)==="429"?"Trop d'essais : patiente une minute avant de réessayer":"Aucune sauvegarde trouvée pour ce code");$("bkok").disabled=false}
-};
+    return true;
+  }catch(e){toast(String(e&&e.message)==="429"?"Trop d'essais : patiente une minute avant de réessayer":"Aucune sauvegarde trouvée pour ce code");return false}
+}
+$("bkok").onclick=async()=>{$("bkok").disabled=true;if(!(await restaurer($("bkrestore").value)))$("bkok").disabled=false};
+/* Passage à l'appli native : récupérer les réglages de l'ancienne version (restés dans Chrome) */
+const APP_WEB="https://jeromezabe-jpg.github.io/Mon-tempo/";
+function recupAncienne(){
+  const B=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Browser;
+  const u=APP_WEB+"?export=app";
+  if(B)B.open({url:u,toolbarColor:"#06080f"}).catch(()=>{location.href=u});else location.href=u;
+}
+// Côté site (dans Chrome) : sauvegarde immédiate puis retour dans l'appli avec le code
+async function exporterVersApp(){
+  const box=document.createElement("div");box.className="exportbox";
+  box.innerHTML='<div class="exportin"><div style="font-size:42px">⚡</div><h2 style="margin:8px 0 6px">Récupération de tes réglages</h2><p class="tip" id="exptxt">Sauvegarde en cours…</p><a class="btn" id="expgo" hidden style="text-decoration:none;display:inline-block;margin-top:10px">Ouvrir Mon Tempo</a></div>';
+  document.body.appendChild(box);
+  const vide=!["manual","prices","notif","meteo","bkcode"].some(k=>localStorage.getItem("tempo_"+k)!==null);
+  if(vide){$("exptxt").textContent="Aucun réglage trouvé dans ce navigateur. Ferme cette page : tu peux configurer l'appli directement.";return}
+  await doBackup();
+  const code=bkCode();
+  $("exptxt").innerHTML="C'est prêt ! Appuie sur le bouton pour revenir dans l'appli avec tes index, tarifs, ville et alertes.<br><small>Ton code de sauvegarde : <b>"+bkPretty(code)+"</b></small>";
+  const go=$("expgo");go.hidden=false;go.href="intent://import?code="+code+"#Intent;scheme=montempo;package=fr.montempo.app;end";
+}
 // Demande à Chrome de ne jamais effacer les données de l'appli pour faire de la place
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 updBackupUI();bkReady=true;
@@ -1462,6 +1527,33 @@ history.replaceState({p:"accueil"},"",location.pathname+location.search);
 placeSaisie();
 if($("supportlnk"))$("supportlnk").onclick=()=>$("heart").click();
 
+/* Appli native : canal de notifications, messages reçus appli ouverte, liens montempo://, retour au premier plan */
+async function natifInit(){
+  const P=window.Capacitor.Plugins;
+  try{$("addwidget").href="montempo://widget"}catch(e){}
+  if(P.App){
+    P.App.addListener("appUrlOpen",d=>{
+      try{const u=new URL(d.url);if(u.protocol==="montempo:"&&u.host==="import"){
+        if(P.Browser)P.Browser.close().catch(()=>{});
+        restaurer(u.searchParams.get("code"));
+      }}catch(e){}
+    });
+    P.App.addListener("resume",()=>load());
+  }
+  if(!PN())return;
+  try{await PN().createChannel({id:"alertes",name:"Alertes Tempo",description:"Couleur de demain et rappel des jours rouges",importance:4,visibility:1,vibration:true,lights:true,lightColor:"#FFD84A"})}catch(e){}
+  PN().addListener("pushNotificationReceived",n=>{toast((n&&n.title)||"Nouvelle info Tempo");load()});
+  PN().addListener("pushNotificationActionPerformed",()=>{showPage("accueil");load()});
+  // Alertes déjà activées (réglages récupérés) : on demande l'autorisation Android une fois, puis abonnement
+  if(notifOn()){
+    let perm="denied";try{perm=await natifPermission(!store.get("permdemandee",false))}catch(e){}
+    store.set("permdemandee",true);
+    if(perm==="granted")await subscribePush();else store.set("push",false);
+  }
+  updNotifUI();
+}
+if(window.NATIVE)natifInit();
+else if(/[?&]export=app\b/.test(location.search))exporterVersApp();
 initSW().then(async()=>{
   if(swReg&&swReg.active)swReg.active.postMessage({type:"relay",url:relayURL()});
   // Alertes déjà activées avant la mise à jour : abonnement push automatique, sans redemander
