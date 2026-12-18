@@ -133,8 +133,8 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
 .onb-art .o.r{background:radial-gradient(circle at 35% 30%,#ffc0c6,#ff3b4e 45%,#6b0b16);color:#ff3b4e;transform:translate(70px,18px)}
 .onb-t{font-family:var(--display);font-size:24px;line-height:1.15;letter-spacing:-.02em;margin:0;color:var(--fg);text-transform:none;font-weight:800}
 .onb-p{margin:0;color:#c7cde3;font-size:15px}.onb-p.small{font-size:13px;color:var(--muted)}
-.onb-l{list-style:none;margin:2px 0;padding:0;display:grid;gap:8px}.onb-l li{display:flex;gap:10px;align-items:center;font-size:14.5px;color:#c7cde3}.onb-l b{color:var(--fg)}
-.onb-l i{width:14px;height:14px;border-radius:50%;flex:none}.onb-l i.b{background:#3d8bff}.onb-l i.w{background:#eef2ff}.onb-l i.r{background:#ff3b4e}
+.onb-l{list-style:none;margin:2px 0;padding:0;display:grid;gap:8px}.onb-l li{display:flex;gap:10px;align-items:baseline;font-size:14.5px;color:#c7cde3}.onb-l b{color:var(--fg)}
+.onb-l i{width:14px;height:14px;border-radius:50%;flex:none;align-self:flex-start;margin-top:.2em}.onb-l i.b{background:#3d8bff}.onb-l i.w{background:#eef2ff}.onb-l i.r{background:#ff3b4e}
 .onb-notif{width:min(300px,86%);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:14px 16px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 40px rgba(255,59,78,.25);animation:onbpop 2.4s ease-in-out infinite}
 .onb-notif b{display:block;font-size:14px}.onb-notif small{color:#c7cde3;font-size:12.5px}
 @keyframes onbpop{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
@@ -335,7 +335,7 @@ if(/[?&]export=app\b/.test(location.search))addEventListener("beforeinstallpromp
       <div class="onb-art"><span class="o b"></span><span class="o w"></span><span class="o r"></span></div>
       <h2 class="onb-t">Bienvenue sur Mon Tempo</h2>
       <p class="onb-p">Avec l'option Tempo d'EDF, le prix du kWh change chaque jour selon une couleur :</p>
-      <ul class="onb-l"><li><i class="b"></i><b>300 jours bleus</b> · les moins chers</li><li><i class="w"></i><b>43 jours blancs</b> · un peu plus chers</li><li><i class="r"></i><b>22 jours rouges</b> · très chers de 6 h à 22 h</li></ul>
+      <ul class="onb-l"><li><i class="b"></i><span><b>300 jours bleus</b> · les moins chers</span></li><li><i class="w"></i><span><b>43 jours blancs</b> · un peu plus chers</span></li><li><i class="r"></i><span><b>22 jours rouges</b> · très chers de 6 h à 22 h</span></li></ul>
       <p class="onb-p small">L'appli te donne la couleur du jour, celle de demain et une tendance sur 7 jours.</p>
       <button class="onb-recup native-only" type="button" onclick="recupAncienne()">🔄 Déjà utilisateur ? Récupérer mes réglages</button>
     </section>
@@ -1308,6 +1308,7 @@ document.querySelectorAll(".sup .tier").forEach(t=>t.addEventListener("click",()
       const r=await playBuy(PLAY_SKU[c]);
       if(r==="ok"){$("vthx").textContent="Ton soutien est bien passé via Google Play. Merci du fond du cœur, Volt danse déjà !";
         $("supin").hidden=true;$("vthanks").hidden=false;$("sup").scrollTop=0;supConfetti()}
+      else if(r==="attente"){resetVolt();toast("Paiement en attente : il sera validé dès que Google le confirme. Merci ! 💛")}
       else{resetVolt();toast(r==="annule"?"Paiement annulé, aucun souci 🙂":"Le paiement n'a pas pu aboutir, réessaie plus tard")}
     },600);
     return;
@@ -1326,7 +1327,11 @@ $("heart").onclick=openSup;
    soutien_bleu (1 €), soutien_blanc (3 €), soutien_rouge (5 €). */
 const PLAY_SKU={1:"soutien_bleu",2:"soutien_blanc",3:"soutien_rouge"};
 let PLAY=null;
+const DONS=()=>window.NATIVE&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Dons;
 async function playBuy(sku){
+  if(DONS()){ // appli native : Google Play Billing via le plugin maison « Dons »
+    try{const r=await DONS().acheter({id:sku});return {merci:"ok",annule:"annule",attente:"attente"}[r&&r.statut]||"erreur"}catch(e){return "erreur"}
+  }
   try{
     const req=new PaymentRequest([{supportedMethods:"https://play.google.com/billing",data:{sku}}],{total:{label:"Total",amount:{currency:"EUR",value:"0"}}});
     const res=await req.show();
@@ -1339,6 +1344,20 @@ async function playBuy(sku){
 }
 (async()=>{
   const H=document.documentElement.classList;
+  if(DONS()){
+    try{
+      const r=await DONS().produits();
+      if(!r||!r.disponible)return;        // produits pas encore créés : le soutien reste masqué
+      r.produits.forEach(d=>{
+        const c=+Object.keys(PLAY_SKU).find(k=>PLAY_SKU[k]===d.id);
+        const el=document.querySelector(`.sup .tier[data-c="${c}"] .p`);
+        if(el&&d.prix)el.textContent=d.prix;
+      });
+      DONS().addListener("merci",()=>toast("Ton soutien est validé par Google Play. Merci ! ⚡"));
+      H.add("playpay");
+    }catch(e){}
+    return;
+  }
   if(!H.contains("play")||!("getDigitalGoodsService" in window))return;
   try{
     PLAY=await window.getDigitalGoodsService("https://play.google.com/billing");
