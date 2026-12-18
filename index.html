@@ -1422,6 +1422,22 @@ async function exporterVersApp(){
   const code=bkCode();
   $("exptxt").innerHTML="C'est prêt ! Appuie sur le bouton pour revenir dans l'appli avec tes index, tarifs, ville et alertes.<br><small>Ton code de sauvegarde : <b>"+bkPretty(code)+"</b></small>";
   const go=$("expgo");go.hidden=false;go.href="intent://import?code="+code+"#Intent;scheme=montempo;package=fr.montempo.app;end";
+  // On part dans l'appli : les alertes web de Chrome s'arrêtent (sinon chaque alerte arriverait en double)
+  go.onclick=async ev=>{
+    ev.preventDefault();const cible=go.href;
+    try{
+      const reg="serviceWorker" in navigator&&await navigator.serviceWorker.getRegistration();
+      const sub=reg&&await reg.pushManager.getSubscription();
+      if(sub){
+        await Promise.race([Promise.all([
+          fetch(relayBase()+"/unsubscribe",{method:"POST",keepalive:true,headers:{"content-type":"application/json"},body:JSON.stringify({endpoint:sub.endpoint})}).catch(()=>{}),
+          sub.unsubscribe().catch(()=>{})
+        ]),new Promise(r=>setTimeout(r,1500))]);
+      }
+      store.set("push",false);store.set("notif",false);
+    }catch(e){}
+    location.href=cible;
+  };
 }
 // Demande à Chrome de ne jamais effacer les données de l'appli pour faire de la place
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
