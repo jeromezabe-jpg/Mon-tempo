@@ -260,6 +260,10 @@ details summary{cursor:pointer;font-weight:600;color:var(--fg)}
   background-image:radial-gradient(120% 40% at 50% 0%,rgba(122,108,255,.22),transparent 70%)}
 @media (prefers-reduced-motion:no-preference){.sup{animation:supIn .35s cubic-bezier(.2,.8,.2,1)}@keyframes supIn{from{transform:translateY(100%)}}}
 .sup-in{max-width:480px;margin:0 auto}
+.wsopt{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-top:10px;color:inherit;text-decoration:none;cursor:pointer;background:rgba(255,255,255,.03)}
+.wsopt:active{transform:scale(.98)}.wsmini{background:#0d1220;border-radius:10px;padding:6px;box-sizing:border-box;display:flex;flex-direction:column;flex:none;color:#eef2ff}
+.wstx{flex:1;min-width:0;display:flex;flex-direction:column}.wstx b{font-size:15px}.wstx small{color:#9aa3bd;font-size:12.5px}.wsg{color:#9aa3bd}.wsplus{color:#9aa3bd;font-size:20px}
+.wo{display:inline-block;border-radius:50%;width:7px;height:7px;flex:none}.wo.b{background:#3d8bff}.wo.w{background:#eef2ff}.wo.r{background:#ff3b4e}
 .sup-grab{position:absolute;top:8px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:rgba(255,255,255,.3)}
 .sup-x{position:absolute;top:12px;right:max(14px,env(safe-area-inset-right,0px));width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:var(--fg);font-size:14px;cursor:pointer}
 .sup-hero{display:flex;gap:14px;align-items:center}
@@ -546,13 +550,24 @@ if(/[?&]export=app\b/.test(location.search))addEventListener("beforeinstallpromp
     <div class="volt voltxl"><svg viewBox="0 0 100 110" aria-hidden="true"><g class="vbody dance"><polygon points="58,4 20,58 45,58 36,104 82,44 56,44 68,4" fill="url(#voltTri)" stroke="#ffd84a" stroke-width="2.5" stroke-linejoin="round"/>
       <path d="M43 42 q4 -6 8 0 M58 42 q4 -6 8 0" stroke="#141827" stroke-width="3" fill="none" stroke-linecap="round"/>
       <path d="M46 52 Q55 62 64 52 Z" fill="#141827"/><path d="M50 55 Q55 59 60 55" fill="#ff8f9a"/></g></svg></div>
-    <div class="vbig">Merci, tu gères !</div>
+    <div class="vbig">Merci, tu gères&nbsp;!</div>
     <p id="vthx">Ta page Tipeee s'est ouverte : il ne reste plus qu'à valider ton soutien. Volt danse déjà.</p>
     <button class="btn" id="vback">Revenir à l'appli</button>
   </div>
   <canvas id="vconf"></canvas>
 </section>
 <div class="toast" id="toast" hidden></div>
+<div class="sup-bg" id="wsbg" hidden></div>
+<section class="sup" id="wsheet" hidden aria-label="Choisir la taille du widget" role="dialog">
+  <span class="sup-grab"></span><button class="sup-x" id="wsx" aria-label="Fermer">✕</button>
+  <div class="sup-in">
+    <h2 style="margin:4px 0 4px">Choisis la taille</h2>
+    <a class="wsopt" data-t="petit"><span class="wsmini" style="width:76px;height:38px;flex-direction:row;align-items:center;gap:6px"><i class="wo w" style="width:16px;height:16px"></i><span style="font-size:10px;line-height:1.25;white-space:nowrap"><b>Blanc</b><br><span class="wsg">Dem. Bleu</span></span></span><span class="wstx"><b>Petit · 2×1</b><small>Couleur du jour et de demain</small></span><span class="wsplus">＋</span></a>
+    <a class="wsopt" data-t="standard"><span class="wsmini" style="width:76px;height:76px"><span style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:11px">Blanc</b><i class="wo w" style="width:17px;height:17px"></i></span><span class="wsg" style="margin-top:auto;font-size:9px">0,1921 €</span><span style="font-size:9px;display:flex;align-items:center;gap:3px"><i class="wo b" style="width:7px;height:7px"></i>Bleu</span></span><span class="wstx"><b>Standard · 2×2</b><small>+ prix du kWh et heures creuses</small></span><span class="wsplus">＋</span></a>
+    <a class="wsopt" data-t="large"><span class="wsmini" style="width:76px;height:42px"><span style="display:flex;gap:6px"><i class="wo w" style="width:13px;height:13px"></i><i class="wo b" style="width:13px;height:13px"></i></span><span style="display:flex;gap:3px;margin-top:8px"><i class="wo b"></i><i class="wo w"></i><i class="wo r"></i><i class="wo r"></i><i class="wo w"></i><i class="wo b"></i><i class="wo b"></i></span></span><span class="wstx"><b>Large · 4×2</b><small>+ tendance sur 7 jours</small></span><span class="wsplus">＋</span></a>
+    <p class="tip" style="text-align:center;margin:12px 0 0">Android te demande ensuite de confirmer l'ajout.</p>
+  </div>
+</section>
 
 <script>
 /* ---------- Intro : couleur du jour connue, passage au toucher, retrait après l'animation ---------- */
@@ -1567,7 +1582,14 @@ if($("supportlnk"))$("supportlnk").onclick=()=>$("heart").click();
 /* Appli native : canal de notifications, messages reçus appli ouverte, liens montempo://, retour au premier plan */
 async function natifInit(){
   const P=window.Capacitor.Plugins;
-  try{$("addwidget").href="montempo://widget"}catch(e){}
+  try{
+    const W=$("addwidget");W.href="montempo://widget";
+    const ouvrir=()=>{$("wsbg").hidden=false;$("wsheet").hidden=false;document.body.style.overflow="hidden"};
+    const fermer=()=>{$("wsbg").hidden=true;$("wsheet").hidden=true;document.body.style.overflow=""};
+    W.addEventListener("click",e=>{e.preventDefault();ouvrir()});
+    $("wsx").onclick=fermer;$("wsbg").onclick=fermer;
+    document.querySelectorAll("#wsheet .wsopt").forEach(a=>{a.href="montempo://widget?taille="+a.dataset.t;a.addEventListener("click",()=>setTimeout(fermer,300))});
+  }catch(e){}
   if(P.App){
     P.App.addListener("appUrlOpen",d=>{
       try{const u=new URL(d.url);if(u.protocol==="montempo:"&&u.host==="import"){
